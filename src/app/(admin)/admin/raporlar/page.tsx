@@ -1,90 +1,151 @@
-'use client'
-
-import * as React from 'react'
-import { BarChart3, TrendingUp, Users, Award, BookOpen, Clock } from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Award, Clock, BarChart3, Target, HelpCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import { requireAdmin } from '@/lib/auth'
+import { getAdminReports } from '@/services/admin'
+import { formatDate, formatDuration } from '@/lib/utils'
 
-const levelDistribution = [
-  { level: 'A1 Başlangıç', students: 14, pct: 45 },
-  { level: 'A2 Temel', students: 6, pct: 20 },
-  { level: 'B1 Orta', students: 8, pct: 25 },
-  { level: 'B2 Üst Orta', students: 3, pct: 10 },
-]
+export default async function AdminReportsPage() {
+  await requireAdmin('/admin/raporlar')
+  const report = await getAdminReports()
+  const totalLevelStudents = report.levelDistribution.reduce((s, x) => s + x.count, 0)
 
-export default function AdminReportsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display font-black text-2xl sm:text-3xl text-foreground">
-          Akademi İstatistik & Başarı Raporları
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
+          Raporlar & Akademi Analizi
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-          Öğrenci seviye dağılımı, kurs tamamlama oranları ve platform metrikleri.
+        <p className="text-sm text-muted-foreground mt-1">
+          CEFR seviye dağılımı, sınav başarı ortalamaları, sertifikalar ve izlenme metrikleri.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Level Distribution Card */}
-        <Card className="rounded-3xl border-border/70 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Users className="h-4 w-4 text-royal-600" />
-              Öğrenci Seviye Dağılımı
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {levelDistribution.map((item, idx) => (
-              <div key={idx} className="space-y-1.5">
+      {/* Summary KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="p-5 rounded-2xl border border-border/80 bg-card shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-royal-50 dark:bg-royal-950 text-royal-600 dark:text-royal-400 flex items-center justify-center shrink-0">
+            <HelpCircle className="h-6 w-6" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground">Ortalama Sınav Puanı</p>
+            <p className="font-display text-2xl font-black text-foreground">
+              {report.avgQuizScore !== null ? `%${report.avgQuizScore}` : '—'}
+            </p>
+            <p className="text-[11px] text-muted-foreground">{report.stats.attempts} sınav denemesi</p>
+          </div>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-border/80 bg-card shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-gold-50 dark:bg-gold-950 text-gold-600 dark:text-gold-400 flex items-center justify-center shrink-0">
+            <Award className="h-6 w-6" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground">Verilen Sertifika</p>
+            <p className="font-display text-2xl font-black text-foreground">
+              {report.certificatesCount}
+            </p>
+            <p className="text-[11px] text-muted-foreground">Doğrulanabilir belge</p>
+          </div>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-border/80 bg-card shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/60 text-green-600 dark:text-green-400 flex items-center justify-center shrink-0">
+            <Clock className="h-6 w-6" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground">Toplam İzlenme</p>
+            <p className="font-display text-2xl font-black text-foreground">
+              {report.totalWatchHours} Saat
+            </p>
+            <p className="text-[11px] text-muted-foreground">Kayıtlı ders ilerlemesi</p>
+          </div>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-border/80 bg-card shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+            <Target className="h-6 w-6" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground">Seviye Testi Çözümü</p>
+            <p className="font-display text-2xl font-black text-foreground">
+              {report.placementCount}
+            </p>
+            <p className="text-[11px] text-muted-foreground">Toplam yerleştirme testi</p>
+          </div>
+        </div>
+      </div>
+
+      {/* CEFR Level Distribution */}
+      <div className="p-6 sm:p-8 rounded-3xl border border-border/80 bg-card shadow-sm space-y-5">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display font-bold text-lg text-foreground flex items-center gap-2">
+            <BarChart3 className="h-5 w-5 text-royal-600" />
+            Öğrenci CEFR Seviye Dağılımı (A1–C2)
+          </h2>
+          <Badge variant="outline">{totalLevelStudents} Seviyeli Öğrenci</Badge>
+        </div>
+
+        <div className="space-y-4">
+          {report.levelDistribution.map((row) => {
+            const pct = totalLevelStudents > 0 ? Math.round((row.count / totalLevelStudents) * 100) : 0
+            return (
+              <div key={row.level} className="space-y-1.5">
                 <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-foreground">{item.level}</span>
-                  <span className="text-muted-foreground">{item.students} Öğrenci (%{item.pct})</span>
+                  <span className="text-foreground">CEFR {row.level}</span>
+                  <span className="text-muted-foreground">
+                    {row.count} öğrenci (%{pct})
+                  </span>
                 </div>
-                <div className="w-full bg-muted/60 h-2.5 rounded-full overflow-hidden">
-                  <div
-                    className="bg-royal-600 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${item.pct}%` }}
-                  />
-                </div>
+                <Progress value={pct} className="h-2.5" />
               </div>
-            ))}
-          </CardContent>
-        </Card>
+            )
+          })}
+        </div>
+      </div>
 
-        {/* Completion & Engagement */}
-        <Card className="rounded-3xl border-border/70 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Award className="h-4 w-4 text-gold-600" />
-              Kurs Bitirme & Sınav Performansı
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="p-4 rounded-2xl bg-muted/30 border border-border/50 flex items-center justify-between">
-              <div>
-                <span className="text-xs text-muted-foreground block">Ortalama Sınav Puanı</span>
-                <span className="font-display font-black text-2xl text-foreground mt-0.5 block">%84.2</span>
-              </div>
-              <Badge variant="success">Yüksek Başarı</Badge>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-muted/30 border border-border/50 flex items-center justify-between">
-              <div>
-                <span className="text-xs text-muted-foreground block">Düzenlenen Sertifika Sayısı</span>
-                <span className="font-display font-black text-2xl text-foreground mt-0.5 block">12</span>
-              </div>
-              <Badge variant="gold">Doğrulanmış</Badge>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-muted/30 border border-border/50 flex items-center justify-between">
-              <div>
-                <span className="text-xs text-muted-foreground block">Toplam Video İzlenme</span>
-                <span className="font-display font-black text-2xl text-foreground mt-0.5 block">142 Saat</span>
-              </div>
-              <Badge variant="outline">Akademi Toplamı</Badge>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Recent Quiz Attempts Table */}
+      <div className="p-6 sm:p-8 rounded-3xl border border-border/80 bg-card shadow-sm space-y-4">
+        <h2 className="font-display font-bold text-lg text-foreground">Son Sınav Sonuçları</h2>
+        {report.recentAttempts.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-6 text-center">Henüz tamamlanmış sınav yok.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs sm:text-sm text-left">
+              <thead className="text-xs uppercase text-muted-foreground border-b border-border/60">
+                <tr>
+                  <th className="py-2.5 pr-4">Öğrenci</th>
+                  <th className="py-2.5 pr-4">Test</th>
+                  <th className="py-2.5 pr-4">Puan</th>
+                  <th className="py-2.5 pr-4">Durum</th>
+                  <th className="py-2.5 pr-4">Süre</th>
+                  <th className="py-2.5">Tarih</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/50">
+                {report.recentAttempts.slice(0, 20).map((a) => (
+                  <tr key={a.id}>
+                    <td className="py-3 pr-4">
+                      <p className="font-semibold text-foreground">{a.student?.full_name || 'Öğrenci'}</p>
+                      <p className="text-[11px] text-muted-foreground">{a.student?.email}</p>
+                    </td>
+                    <td className="py-3 pr-4">{a.quiz?.title || 'Test'}</td>
+                    <td className="py-3 pr-4 font-bold">%{Math.round(Number(a.score))}</td>
+                    <td className="py-3 pr-4">
+                      <Badge variant={a.passed ? 'success' : 'destructive'}>
+                        {a.passed ? 'Başarılı' : 'Başarısız'}
+                      </Badge>
+                    </td>
+                    <td className="py-3 pr-4 text-muted-foreground">
+                      {formatDuration(a.time_spent_seconds || 0)}
+                    </td>
+                    <td className="py-3 text-muted-foreground">{formatDate(a.completed_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   )

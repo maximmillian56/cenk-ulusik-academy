@@ -3,7 +3,7 @@ import { ShieldCheck, ShieldAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
 export const metadata: Metadata = {
-  title: 'KVKK Aydınlatma Metni — Cenk Uluşık English Academy',
+  title: 'KVKK Aydınlatma Metni',
   description:
     '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca aydınlatma metni.',
 }

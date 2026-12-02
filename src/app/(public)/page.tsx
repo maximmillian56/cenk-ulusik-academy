@@ -8,20 +8,31 @@ import { PlacementTestCTASection } from '@/components/sections/placement-test-ct
 import { TestimonialsSection } from '@/components/sections/testimonials-section'
 import { FAQSection } from '@/components/sections/faq-section'
 import { ContactCTASection } from '@/components/sections/contact-cta-section'
+import {
+  getPublicSiteSettings,
+  listApprovedTestimonials,
+  listPublishedCourses,
+} from '@/services/catalog'
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [coursesRes, testimonialsRes, settings] = await Promise.all([
+    listPublishedCourses(),
+    listApprovedTestimonials(4),
+    getPublicSiteSettings(),
+  ])
+
   return (
     <>
       <HeroSection />
-      <TeacherSection />
-      <CoursesPreviewSection />
+      <TeacherSection teacher={settings.teacher} />
+      <CoursesPreviewSection courses={coursesRes.items.slice(0, 3)} />
       <LearningJourneySection />
       <BenefitsSection />
       <VocabDemoSection />
       <PlacementTestCTASection />
-      <TestimonialsSection />
+      <TestimonialsSection testimonials={testimonialsRes.items} />
       <FAQSection />
-      <ContactCTASection />
+      <ContactCTASection contact={settings.contact} />
     </>
   )
 }

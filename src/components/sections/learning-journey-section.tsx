@@ -7,7 +7,7 @@ const steps = [
   {
     step: '01',
     title: 'Seviye Belirleme',
-    desc: '20 soruluk ücretsiz online seviye testimizi çözün, CEFR seviyenizi ve eksik olduğunuz konuları anında öğrenin.',
+    desc: '12 soruluk ücretsiz online seviye testimizi çözün, CEFR seviyenizi ve eksik olduğunuz konuları anında öğrenin.',
     icon: Target,
   },
   {

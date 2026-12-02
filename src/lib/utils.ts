@@ -18,7 +18,7 @@ export function formatDate(
 
 export function formatRelativeTime(
   date: string | Date,
-  locale: string = 'tr-TR'
+  _locale: string = 'tr-TR'
 ): string {
   const now = new Date()
   const then = new Date(date)

@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { areaForPath } from '@/lib/authz'
+import { areaForPath, safeRedirectPath } from '@/lib/authz'
 import { isSupabaseConfigured, isDemoContentEnabled } from '@/lib/env'
 
 /**
@@ -8,7 +8,7 @@ import { isSupabaseConfigured, isDemoContentEnabled } from '@/lib/env'
  * Fine-grained role checks happen again on the server in layouts/pages/actions (defense in depth).
  */
 export async function updateSession(request: NextRequest) {
-  const { pathname } = request.nextUrl
+  const { pathname, searchParams } = request.nextUrl
   const area = areaForPath(pathname)
 
   if (!isSupabaseConfigured()) {
@@ -60,8 +60,9 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (userId && (pathname === '/giris' || pathname === '/kayit')) {
+    const target = safeRedirectPath(searchParams.get('redirectedFrom'), '/ogrenci/panel')
     const url = request.nextUrl.clone()
-    url.pathname = '/ogrenci/panel'
+    url.pathname = target
     url.search = ''
     return NextResponse.redirect(url)
   }

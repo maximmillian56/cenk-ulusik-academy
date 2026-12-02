@@ -41,13 +41,14 @@ export const applicationSchema = z.object({
     .optional()
     .transform((v) => (v ? v : null)),
   interested_course: optionalText(160),
+  course_id: uuid.nullable().optional(),
   english_level: z.enum(['unknown', ...CEFR]).default('unknown'),
   message: optionalText(2000),
   privacy_consent: z.literal(true, {
     errorMap: () => ({ message: 'Devam etmek için KVKK aydınlatma metnini onaylamalısınız.' }),
   }),
-  // Honeypot: real users never fill this
-  website: z.string().max(0).optional(),
+  // Honeypot: real users never fill this (checked in action to silently drop bots)
+  website: z.string().max(200).optional(),
 })
 
 export const courseSchema = z.object({
@@ -55,6 +56,7 @@ export const courseSchema = z.object({
   slug: slugSchema,
   short_description: optionalText(300),
   description: optionalText(8000),
+  cover_image_url: optionalText(500),
   cefr_level: z.enum(CEFR).nullable().optional(),
   category: z.enum(CATEGORIES),
   duration_hours: z.coerce.number().min(0).max(1000).nullable().optional(),
@@ -63,6 +65,7 @@ export const courseSchema = z.object({
   enrollment_open: z.coerce.boolean(),
   certificate_enabled: z.coerce.boolean(),
   is_featured: z.coerce.boolean(),
+  is_free: z.coerce.boolean().default(false),
   prerequisites: z.array(z.string().trim().min(1).max(160)).max(10).default([]),
   meta_title: optionalText(70),
   meta_description: optionalText(170),
@@ -117,23 +120,51 @@ export const questionSchema = z
   })
 
 export const announcementSchema = z.object({
-  title: z.string().trim().min(3).max(160),
-  content: z.string().trim().min(3).max(4000),
+  title: z.string().trim().min(3, 'Başlık en az 3 karakter olmalıdır.').max(160),
+  content: z.string().trim().min(3, 'İçerik en az 3 karakter olmalıdır.').max(4000),
+  target_audience: z.enum(['all', 'students', 'specific']).default('all'),
   course_id: uuid.nullable().optional(),
-  is_published: z.coerce.boolean(),
+  is_published: z.coerce.boolean().default(true),
 })
 
 export const blogSchema = z.object({
-  title: z.string().trim().min(3).max(180),
+  title: z.string().trim().min(3, 'Başlık en az 3 karakter olmalıdır.').max(180),
   slug: slugSchema,
   excerpt: optionalText(400),
   content: optionalText(50000),
+  cover_image_url: optionalText(500),
   category: optionalText(80),
   tags: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
   is_published: z.coerce.boolean(),
-  published_at: z.string().optional().transform((v) => (v ? new Date(v).toISOString() : null)),
+  published_at: z
+    .string()
+    .optional()
+    .transform((v) => {
+      if (!v) return null
+      const d = new Date(v)
+      return Number.isNaN(d.getTime()) ? null : d.toISOString()
+    }),
   meta_title: optionalText(70),
   meta_description: optionalText(170),
+})
+
+export const siteSettingsSchema = z.object({
+  email: z.string().trim().email('Geçerli bir e-posta girin.').max(160),
+  phone: z.string().trim().max(30).default(''),
+  whatsapp: z.string().trim().max(30).default(''),
+  location: z.string().trim().max(160).default('İstanbul, Türkiye (Online Eğitim)'),
+  teacher_name: z.string().trim().min(2).max(100).default('Cenk Uluşık'),
+  teacher_title: z.string().trim().min(2).max(160).default('İngilizce Öğretmeni & Akademi Kurucusu'),
+  teacher_bio: z.string().trim().min(10).max(2000),
+  video_provider: z.enum(['demo', 'mux', 'cloudflare', 'external']).default('demo'),
+  certificates_enabled: z.coerce.boolean().default(true),
+  placement_test_enabled: z.coerce.boolean().default(true),
+  registrations_open: z.coerce.boolean().default(true),
+})
+
+export const notificationPrefsSchema = z.object({
+  email_notifications: z.coerce.boolean(),
+  course_reminders: z.coerce.boolean(),
 })
 
 export const testimonialSchema = z.object({

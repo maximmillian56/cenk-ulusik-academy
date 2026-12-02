@@ -78,6 +78,7 @@ const config: Config = {
           700: '#1D4ED8',
           800: '#1E40AF',
           900: '#1E3A8A',
+          950: '#172554',
         },
         gold: {
           DEFAULT: '#E5B45A',
@@ -91,6 +92,7 @@ const config: Config = {
           700: '#A06E2C',
           800: '#784B1E',
           900: '#502810',
+          950: '#311708',
         },
         slate: {
           DEFAULT: '#64748B',

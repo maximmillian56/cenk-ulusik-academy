@@ -1,7 +1,7 @@
-import { MetadataRoute } from 'next'
-import { DEMO_COURSES, DEMO_BLOG_POSTS } from '@/lib/demo-data'
+import type { MetadataRoute } from 'next'
+import { listPublishedCourses, listPublishedPosts } from '@/services/catalog'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com'
 
   const staticRoutes = [
@@ -13,8 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/yorumlar',
     '/sss',
     '/iletisim',
-    '/giris',
-    '/kayit',
+    '/sertifika',
     '/gizlilik',
     '/kvkk',
   ].map((route) => ({
@@ -24,16 +23,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === '' ? 1.0 : 0.8,
   }))
 
-  const courseRoutes = DEMO_COURSES.map((course) => ({
+  const [coursesRes, postsRes] = await Promise.all([
+    listPublishedCourses().catch(() => ({ items: [], isDemo: false })),
+    listPublishedPosts().catch(() => ({ items: [], isDemo: false })),
+  ])
+
+  const courseRoutes = coursesRes.items.map((course) => ({
     url: `${baseUrl}/kurslar/${course.slug}`,
     lastModified: new Date(),
     changeFrequency: 'monthly' as const,
     priority: 0.9,
   }))
 
-  const blogRoutes = DEMO_BLOG_POSTS.map((post) => ({
+  const blogRoutes = postsRes.items.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.published_at),
+    lastModified: post.published_at ? new Date(post.published_at) : new Date(),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }))

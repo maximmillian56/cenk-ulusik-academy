@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1530" />
+      <stop offset="60%" stop-color="#142352" />
+      <stop offset="100%" stop-color="#1E40AF" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <circle cx="1050" cy="110" r="220" fill="#E5B45A" opacity="0.12" />
+  <circle cx="140" cy="540" r="260" fill="#2563EB" opacity="0.18" />
+  <rect x="72" y="68" width="68" height="68" rx="18" fill="#2563EB" />
+  <text x="106" y="114" text-anchor="middle" fill="#E5B45A" font-family="system-ui, sans-serif" font-size="30" font-weight="800">CU</text>
+  <text x="158" y="98" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="28" font-weight="800">Cenk Uluşık</text>
+  <text x="158" y="124" fill="#E5B45A" font-family="system-ui, sans-serif" font-size="15" font-weight="700" letter-spacing="3">ENGLISH ACADEMY</text>
+  <text x="72" y="290" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="56" font-weight="800">İngilizceyi Sadece Öğrenme,</text>
+  <text x="72" y="362" fill="#E5B45A" font-family="system-ui, sans-serif" font-size="56" font-weight="800">Özgüvenle Konuş!</text>
+  <text x="72" y="432" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="24">A1'den C1'e CEFR Uyumlu Kurslar • İnteraktif Dersler • Online Seviye Testi</text>
+  <text x="72" y="556" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="20">Learn English. Unlock Your Future.</text>
+  <text x="1128" y="556" text-anchor="end" fill="#E5B45A" font-family="system-ui, sans-serif" font-size="20" font-weight="700">cenkulusik.com</text>
+</svg>

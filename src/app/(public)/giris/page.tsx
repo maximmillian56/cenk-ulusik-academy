@@ -1,9 +1,11 @@
+import * as React from 'react'
 import type { Metadata } from 'next'
-import { LoginForm } from '@/features/auth/login-form'
 import { GraduationCap } from 'lucide-react'
+import { LoginForm } from '@/features/auth/login-form'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export const metadata: Metadata = {
-  title: 'Öğrenci Girişi — Cenk Uluşık English Academy',
+  title: 'Öğrenci Girişi',
   description: 'Öğrenci hesabınıza giriş yapın ve video derslerinize kaldığınız yerden devam edin.',
 }
 
@@ -24,7 +26,9 @@ export default function LoginPage() {
         </div>
 
         <div className="p-8 rounded-3xl border border-border/80 bg-card shadow-xl">
-          <LoginForm />
+          <React.Suspense fallback={<Skeleton className="h-64 w-full rounded-2xl" />}>
+            <LoginForm />
+          </React.Suspense>
         </div>
       </div>
     </div>

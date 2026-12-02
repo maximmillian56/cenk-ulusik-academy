@@ -20,15 +20,35 @@ export async function clientIp(): Promise<string> {
 }
 
 /**
- * Rate limiter: uses the DB table (service role) when available so limits hold across
- * serverless instances; otherwise falls back to in-memory limiting.
+ * Rate limiter: uses atomic Postgres RPC when service role is available so limits
+ * hold across serverless instances; otherwise falls back to in-memory limiting.
  */
 export async function rateLimit(bucket: string, limit: number, windowSeconds: number): Promise<boolean> {
   const key = `${bucket}:${await clientIp()}`
   const admin = createAdminClient()
   if (!admin) return checkRateLimitMemory(key, limit, windowSeconds)
-  const windowStart = new Date(Math.floor(Date.now() / (windowSeconds * 1000)) * windowSeconds * 1000).toISOString()
-  const { data } = await admin.from('rate_limits').select('count').eq('key', key).eq('window_start', windowStart).maybeSingle()
+  const windowStart = new Date(
+    Math.floor(Date.now() / (windowSeconds * 1000)) * windowSeconds * 1000
+  ).toISOString()
+
+  try {
+    const { data, error } = await admin.rpc('increment_rate_limit', {
+      p_key: key,
+      p_window_start: windowStart,
+    })
+    if (!error && typeof data === 'number') {
+      return data <= limit
+    }
+  } catch {
+    // Fall back to direct upsert if migration 20260103 has not been applied yet
+  }
+
+  const { data } = await admin
+    .from('rate_limits')
+    .select('count')
+    .eq('key', key)
+    .eq('window_start', windowStart)
+    .maybeSingle()
   const count = (data?.count as number | undefined) ?? 0
   if (count >= limit) return false
   await admin.from('rate_limits').upsert({ key, window_start: windowStart, count: count + 1 })
@@ -43,17 +63,24 @@ export async function audit(
   metadata?: Record<string, unknown>
 ) {
   try {
-    const supabase = await createClient()
-    await supabase.from('audit_logs').insert({
+    const payload = {
       user_id: userId,
       action,
       entity_type: entityType ?? null,
       entity_id: entityId ?? null,
       metadata: metadata ?? null,
       ip_address: await clientIp(),
-    })
+    }
+    if (!userId) {
+      const admin = createAdminClient()
+      if (admin) {
+        await admin.from('audit_logs').insert(payload)
+      }
+      return
+    }
+    const supabase = await createClient()
+    await supabase.from('audit_logs').insert(payload)
   } catch {
-    // Audit failure must never break the user flow; it is logged server-side.
     console.error('[audit] failed to write', action)
   }
 }
@@ -89,6 +116,7 @@ export function safeDbError(error: { message?: string; code?: string } | null): 
     ATTEMPT_CLOSED: 'Bu deneme zaten gönderildi.',
     COURSE_NOT_COMPLETED: 'Sertifika için kursun tüm derslerini tamamlamalısınız.',
     CERTIFICATE_DISABLED: 'Bu kurs için sertifika özelliği kapalı.',
+    COURSE_NOT_FREE_OR_CLOSED: 'Bu kurs ücretsiz kayıt için açık değil.',
   }
   for (const k of Object.keys(known)) if (error.message?.includes(k)) return known[k]
   return 'İşlem tamamlanamadı. Lütfen tekrar deneyin.'

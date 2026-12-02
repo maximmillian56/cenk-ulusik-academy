@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Sparkles, RefreshCw, Volume2, ArrowRight } from 'lucide-react'
+import { Sparkles, RefreshCw, Volume2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
@@ -92,8 +92,17 @@ export function VocabDemoSection() {
         <div className="max-w-md mx-auto">
           {/* Flip Card */}
           <div
+            role="button"
+            tabIndex={0}
+            aria-label={`${current.word} kelime kartını çevir`}
             onClick={() => setIsFlipped(!isFlipped)}
-            className="cursor-pointer min-h-[300px] rounded-3xl p-8 bg-card border-2 border-royal-600/30 dark:border-royal-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between relative group hover:scale-[1.02]"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                setIsFlipped(!isFlipped)
+              }
+            }}
+            className="cursor-pointer min-h-[300px] rounded-3xl p-8 bg-card border-2 border-royal-600/30 dark:border-royal-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between relative group hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal-500"
           >
             {/* Header info */}
             <div className="flex items-center justify-between">

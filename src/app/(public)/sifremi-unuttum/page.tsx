@@ -3,7 +3,7 @@ import { ForgotPasswordForm } from '@/features/auth/forgot-password-form'
 import { KeyRound } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Şifremi Unuttum — Cenk Uluşık English Academy',
+  title: 'Şifremi Unuttum',
   description: 'Şifrenizi sıfırlamak için e-posta adresinize kurtarma bağlantısı gönderin.',
 }
 

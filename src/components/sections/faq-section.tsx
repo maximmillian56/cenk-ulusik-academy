@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: 'Hangi seviyeden başlamalıyım?',
-    a: 'Platformumuzdaki 20 soruluk ücretsiz "Online Seviye Testi"ni çözerek A1, A2, B1, B2 veya C1 seviyenizi tespit edebilir ve size önerilen başlangıç kursuna katılabilirsiniz.',
+    a: 'Platformumuzdaki 12 soruluk ücretsiz "Online Seviye Testi"ni çözerek A1, A2, B1 veya B2 seviyenizi tespit edebilir ve size önerilen başlangıç kursuna katılabilirsiniz.',
   },
   {
     q: 'Dersleri tamamlayınca sertifika alabiliyor muyum?',
@@ -28,7 +28,8 @@ const faqs = [
   },
 ]
 
-export function FAQSection() {
+export function FAQSection({ asPage = false }: { asPage?: boolean }) {
+  const Heading = asPage ? 'h1' : 'h2'
   return (
     <section className="section-padding bg-background">
       <div className="container-custom">
@@ -36,9 +37,9 @@ export function FAQSection() {
           <span className="text-xs font-bold uppercase tracking-wider text-royal-600 dark:text-royal-400 block mb-2">
             Aklınıza Takılanlar
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
+          <Heading className="font-display text-3xl sm:text-4xl font-bold text-foreground">
             Sıkça Sorulan Sorular
-          </h2>
+          </Heading>
           <p className="text-muted-foreground mt-3 text-base">
             Cenk Uluşık English Academy sistemi ve ders işleyişi hakkında merak edilenler.
           </p>

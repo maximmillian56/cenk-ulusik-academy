@@ -113,8 +113,11 @@ NEXT_PUBLIC_DEMO_MODE=true
 ### 4. Supabase Veritabanı Kurulumu
 1. [supabase.com](https://supabase.com) üzerinden yeni bir proje açın.
 2. **SQL Editor** sekmesine gidin.
-3. `supabase/migrations/20260101_init.sql` dosyasındaki SQL kodlarını yapıştırıp çalıştırın (Run).
-4. Ardından `supabase/seed.sql` dosyasını çalıştırarak örnek kursları ve ayarları yükleyin.
+3. Sırasıyla şu SQL migration dosyalarını çalıştırın (Run):
+   - `supabase/migrations/20260101_init.sql`
+   - `supabase/migrations/20260102_security_hardening.sql`
+   - `supabase/migrations/20260103_completeness_fixes.sql`
+4. Ardından `supabase/seed.sql` dosyasını çalıştırarak örnek kursları, dersleri, testleri, blog yazılarını, yorumları ve ayarları yükleyin.
 
 ### 5. Geliştirme Sunucusunu Başlatın
 ```bash

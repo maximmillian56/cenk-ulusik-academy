@@ -6,7 +6,7 @@ import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = React.useState(false)
 
   React.useEffect(() => {
@@ -15,24 +15,28 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" className="h-9 w-9">
+      <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Temayı değiştir">
         <Sun className="h-4 w-4" />
       </Button>
     )
   }
 
+  const isDark = resolvedTheme === 'dark'
+
   return (
     <Button
+      type="button"
       variant="ghost"
       size="icon"
-      className="h-9 w-9"
-      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      aria-label="Temayı değiştir"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      className="h-9 w-9 text-foreground/80 hover:text-foreground"
+      aria-label={isDark ? 'Aydınlık temaya geç' : 'Karanlık temaya geç'}
+      title={isDark ? 'Aydınlık Mod' : 'Karanlık Mod'}
     >
-      {theme === 'dark' ? (
-        <Sun className="h-4 w-4 text-gold-400" />
+      {isDark ? (
+        <Sun className="h-4 w-4 text-gold-400 transition-transform duration-200" />
       ) : (
-        <Moon className="h-4 w-4 text-slate-700" />
+        <Moon className="h-4 w-4 text-navy-900 transition-transform duration-200" />
       )}
     </Button>
   )

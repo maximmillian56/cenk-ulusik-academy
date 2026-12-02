@@ -42,7 +42,7 @@ export function PlacementTestCTASection() {
               </div>
               <div className="flex items-center gap-2 text-slate-200">
                 <CheckCircle2 className="h-4 w-4 text-gold-400 shrink-0" />
-                <span>20 Çoktan Seçmeli Soru</span>
+                <span>12 Çoktan Seçmeli Soru</span>
               </div>
               <div className="flex items-center gap-2 text-slate-200">
                 <CheckCircle2 className="h-4 w-4 text-gold-400 shrink-0" />

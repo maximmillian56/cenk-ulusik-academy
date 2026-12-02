@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { GraduationCap, Mail, Phone, Heart, ShieldCheck, Award } from 'lucide-react'
+import { GraduationCap, Mail, Phone, Heart } from 'lucide-react'
+import { CONTACT_EMAIL, WHATSAPP_NUMBER } from '@/lib/constants'
 
 const quickLinks = [
   { href: '/kurslar', label: 'Tüm Kurslar' },
@@ -8,6 +9,7 @@ const quickLinks = [
   { href: '/blog', label: 'İngilizce Rehber Blog' },
   { href: '/yorumlar', label: 'Öğrenci Yorumları' },
   { href: '/sss', label: 'Sıkça Sorulan Sorular' },
+  { href: '/sertifika', label: 'Sertifika Doğrulama' },
 ]
 
 const legalLinks = [
@@ -24,8 +26,21 @@ const courseCategories = [
   { href: '/kurslar?seviye=C1', label: 'C1 İleri Seviye İngilizce' },
 ]
 
-export function PublicFooter() {
+interface PublicFooterProps {
+  contact?: {
+    email: string
+    phone: string
+    whatsapp: string
+    location: string
+  }
+  showAdminLink?: boolean
+}
+
+export function PublicFooter({ contact, showAdminLink = false }: PublicFooterProps) {
   const currentYear = new Date().getFullYear()
+  const email = contact?.email || CONTACT_EMAIL
+  const phone = contact?.phone || WHATSAPP_NUMBER
+  const cleanPhone = phone.replace(/[^\d+]/g, '')
 
   return (
     <footer className="bg-[#0B1530] text-slate-200 border-t border-slate-800">
@@ -52,18 +67,18 @@ export function PublicFooter() {
             </p>
             <div className="space-y-3">
               <a
-                href="mailto:info@cenkulusik.com"
+                href={`mailto:${email}`}
                 className="flex items-center gap-2.5 text-sm text-slate-300 hover:text-gold-400 transition-colors"
               >
                 <Mail className="h-4 w-4 text-gold-400" />
-                info@cenkulusik.com
+                {email}
               </a>
               <a
-                href="tel:+905551234567"
+                href={`tel:${cleanPhone}`}
                 className="flex items-center gap-2.5 text-sm text-slate-300 hover:text-gold-400 transition-colors"
               >
                 <Phone className="h-4 w-4 text-gold-400" />
-                +90 555 123 45 67
+                {phone}
               </a>
             </div>
           </div>
@@ -134,12 +149,14 @@ export function PublicFooter() {
                 >
                   → Öğrenci Girişi
                 </Link>
-                <Link
-                  href="/admin/panel"
-                  className="text-xs text-slate-500 hover:text-slate-400 transition-colors"
-                >
-                  → Öğretmen / Admin Paneli
-                </Link>
+                {showAdminLink && (
+                  <Link
+                    href="/admin/panel"
+                    className="text-xs text-slate-400 hover:text-slate-200 transition-colors"
+                  >
+                    → Öğretmen / Admin Paneli
+                  </Link>
+                )}
               </div>
             </div>
           </div>

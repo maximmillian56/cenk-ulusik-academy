@@ -3,7 +3,7 @@ import { ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
 export const metadata: Metadata = {
-  title: 'Gizlilik Politikası — Cenk Uluşık English Academy',
+  title: 'Gizlilik Politikası',
   description: 'Gizlilik politikası, çerez politikası ve kullanıcı verilerinin korunması.',
 }
 

@@ -11,10 +11,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { createClient } from '@/lib/supabase/client'
+import { isSupabaseConfigured, NOT_CONFIGURED_MESSAGE } from '@/lib/env'
 import { toast } from '@/hooks/use-toast'
 
 const forgotSchema = z.object({
-  email: z.string().email('Geçerli bir e-posta adresi girin.'),
+  email: z.string().trim().email('Geçerli bir e-posta adresi girin.'),
 })
 
 type ForgotFormData = z.infer<typeof forgotSchema>
@@ -33,12 +34,22 @@ export function ForgotPasswordForm() {
 
   const onSubmit = async (data: ForgotFormData) => {
     setError(null)
+    if (!isSupabaseConfigured()) {
+      setError(NOT_CONFIGURED_MESSAGE)
+      return
+    }
     try {
-      if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-        const supabase = createClient()
-        await supabase.auth.resetPasswordForEmail(data.email, {
-          redirectTo: `${window.location.origin}/auth/callback?next=/ogrenci/ayarlar`,
-        })
+      const supabase = createClient()
+      const { error: resetErr } = await supabase.auth.resetPasswordForEmail(data.email, {
+        redirectTo: `${window.location.origin}/auth/callback?type=recovery&next=/sifre-sifirla`,
+      })
+      if (resetErr) {
+        if (resetErr.message.toLowerCase().includes('rate limit')) {
+          setError('Çok fazla istek gönderdiniz. Lütfen biraz bekleyip tekrar deneyin.')
+          return
+        }
+        setError('Sıfırlama bağlantısı gönderilemedi. Lütfen tekrar deneyin.')
+        return
       }
       setSuccess(true)
       toast({
@@ -46,7 +57,7 @@ export function ForgotPasswordForm() {
         description: 'Lütfen gelen kutunuzu kontrol edin.',
       })
     } catch {
-      setSuccess(true)
+      setError('Sunucuya bağlanılamadı. Lütfen tekrar deneyin.')
     }
   }
 
@@ -56,19 +67,15 @@ export function ForgotPasswordForm() {
         <div className="w-14 h-14 rounded-full bg-green-100 dark:bg-green-950 text-green-600 dark:text-green-400 flex items-center justify-center mx-auto">
           <CheckCircle2 className="h-8 w-8" />
         </div>
-        <h3 className="font-display font-bold text-xl text-foreground">
-          E-posta Gönderildi!
-        </h3>
+        <h2 className="font-display font-bold text-xl text-foreground">E-posta Gönderildi!</h2>
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto">
-          Şifre sıfırlama bağlantısını e-posta adresinize ilettik. Lütfen spam kutusunu da
-          kontrol ediniz.
+          Bu e-posta ile kayıtlı bir hesabınız varsa şifre sıfırlama bağlantısını ilettik. Lütfen
+          spam kutusunu da kontrol ediniz.
         </p>
         <div className="pt-2">
-          <Link href="/giris">
-            <Button size="sm" variant="outline" className="rounded-xl">
-              Giriş Sayfasına Dön
-            </Button>
-          </Link>
+          <Button asChild size="sm" variant="outline" className="rounded-xl">
+            <Link href="/giris">Giriş Sayfasına Dön</Link>
+          </Button>
         </div>
       </div>
     )
@@ -92,9 +99,7 @@ export function ForgotPasswordForm() {
           className="rounded-xl"
           {...register('email')}
         />
-        {errors.email && (
-          <p className="text-xs text-destructive">{errors.email.message}</p>
-        )}
+        {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
       </div>
 
       <Button

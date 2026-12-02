@@ -18,6 +18,10 @@ export type Database = {
           phone: string | null
           bio: string | null
           preferred_language: 'tr' | 'en'
+          english_level: string | null
+          status: 'active' | 'suspended'
+          deletion_requested_at: string | null
+          notification_preferences: Json
           email_verified: boolean
           created_at: string
           updated_at: string
@@ -30,6 +34,10 @@ export type Database = {
           phone?: string | null
           bio?: string | null
           preferred_language?: 'tr' | 'en'
+          english_level?: string | null
+          status?: 'active' | 'suspended'
+          deletion_requested_at?: string | null
+          notification_preferences?: Json
           email_verified?: boolean
           created_at?: string
           updated_at?: string
@@ -42,6 +50,10 @@ export type Database = {
           phone?: string | null
           bio?: string | null
           preferred_language?: 'tr' | 'en'
+          english_level?: string | null
+          status?: 'active' | 'suspended'
+          deletion_requested_at?: string | null
+          notification_preferences?: Json
           email_verified?: boolean
           created_at?: string
           updated_at?: string
@@ -92,9 +104,13 @@ export type Database = {
           teacher_id: string | null
           duration_hours: number | null
           status: 'draft' | 'published' | 'archived'
+          visibility: 'public' | 'unlisted' | 'private'
+          enrollment_open: boolean
+          certificate_enabled: boolean
           is_featured: boolean
           is_free: boolean
           prerequisites: string[] | null
+          translations: Json
           meta_title: string | null
           meta_description: string | null
           created_at: string
@@ -113,9 +129,13 @@ export type Database = {
           teacher_id?: string | null
           duration_hours?: number | null
           status?: 'draft' | 'published' | 'archived'
+          visibility?: 'public' | 'unlisted' | 'private'
+          enrollment_open?: boolean
+          certificate_enabled?: boolean
           is_featured?: boolean
           is_free?: boolean
           prerequisites?: string[] | null
+          translations?: Json
           meta_title?: string | null
           meta_description?: string | null
           created_at?: string
@@ -134,9 +154,13 @@ export type Database = {
           teacher_id?: string | null
           duration_hours?: number | null
           status?: 'draft' | 'published' | 'archived'
+          visibility?: 'public' | 'unlisted' | 'private'
+          enrollment_open?: boolean
+          certificate_enabled?: boolean
           is_featured?: boolean
           is_free?: boolean
           prerequisites?: string[] | null
+          translations?: Json
           meta_title?: string | null
           meta_description?: string | null
           created_at?: string
@@ -194,6 +218,8 @@ export type Database = {
           order_index: number
           is_preview: boolean
           is_published: boolean
+          resources_downloadable: boolean
+          translations: Json
           created_at: string
           updated_at: string
         }
@@ -211,6 +237,8 @@ export type Database = {
           order_index?: number
           is_preview?: boolean
           is_published?: boolean
+          resources_downloadable?: boolean
+          translations?: Json
           created_at?: string
           updated_at?: string
         }
@@ -228,8 +256,40 @@ export type Database = {
           order_index?: number
           is_preview?: boolean
           is_published?: boolean
+          resources_downloadable?: boolean
+          translations?: Json
           created_at?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      lesson_resources: {
+        Row: {
+          id: string
+          lesson_id: string
+          title: string
+          file_url: string
+          storage_path: string | null
+          file_size: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          lesson_id: string
+          title: string
+          file_url: string
+          storage_path?: string | null
+          file_size?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          lesson_id?: string
+          title?: string
+          file_url?: string
+          storage_path?: string | null
+          file_size?: string | null
+          created_at?: string
         }
         Relationships: []
       }
@@ -271,6 +331,7 @@ export type Database = {
           course_id: string
           is_completed: boolean
           progress_seconds: number
+          notes: string | null
           completed_at: string | null
           updated_at: string
         }
@@ -281,6 +342,7 @@ export type Database = {
           course_id: string
           is_completed?: boolean
           progress_seconds?: number
+          notes?: string | null
           completed_at?: string | null
           updated_at?: string
         }
@@ -291,6 +353,7 @@ export type Database = {
           course_id?: string
           is_completed?: boolean
           progress_seconds?: number
+          notes?: string | null
           completed_at?: string | null
           updated_at?: string
         }
@@ -405,6 +468,11 @@ export type Database = {
           student_id: string
           score: number | null
           passed: boolean | null
+          status: 'in_progress' | 'submitted'
+          question_order: string[]
+          total_questions: number | null
+          correct_answers: number | null
+          expires_at: string | null
           started_at: string
           completed_at: string | null
           time_spent_seconds: number | null
@@ -415,6 +483,11 @@ export type Database = {
           student_id: string
           score?: number | null
           passed?: boolean | null
+          status?: 'in_progress' | 'submitted'
+          question_order?: string[]
+          total_questions?: number | null
+          correct_answers?: number | null
+          expires_at?: string | null
           started_at?: string
           completed_at?: string | null
           time_spent_seconds?: number | null
@@ -425,6 +498,11 @@ export type Database = {
           student_id?: string
           score?: number | null
           passed?: boolean | null
+          status?: 'in_progress' | 'submitted'
+          question_order?: string[]
+          total_questions?: number | null
+          correct_answers?: number | null
+          expires_at?: string | null
           started_at?: string
           completed_at?: string | null
           time_spent_seconds?: number | null
@@ -465,6 +543,7 @@ export type Database = {
           email: string
           phone: string | null
           interested_course: string | null
+          course_id: string | null
           english_level: string | null
           message: string | null
           privacy_consent: boolean
@@ -480,6 +559,7 @@ export type Database = {
           email: string
           phone?: string | null
           interested_course?: string | null
+          course_id?: string | null
           english_level?: string | null
           message?: string | null
           privacy_consent: boolean
@@ -495,6 +575,7 @@ export type Database = {
           email?: string
           phone?: string | null
           interested_course?: string | null
+          course_id?: string | null
           english_level?: string | null
           message?: string | null
           privacy_consent?: boolean
@@ -626,6 +707,7 @@ export type Database = {
           type: 'info' | 'success' | 'warning' | 'error'
           is_read: boolean
           link: string | null
+          announcement_id: string | null
           created_at: string
         }
         Insert: {
@@ -636,6 +718,7 @@ export type Database = {
           type?: 'info' | 'success' | 'warning' | 'error'
           is_read?: boolean
           link?: string | null
+          announcement_id?: string | null
           created_at?: string
         }
         Update: {
@@ -646,6 +729,7 @@ export type Database = {
           type?: 'info' | 'success' | 'warning' | 'error'
           is_read?: boolean
           link?: string | null
+          announcement_id?: string | null
           created_at?: string
         }
         Relationships: []
@@ -656,6 +740,7 @@ export type Database = {
           title: string
           content: string
           target_audience: 'all' | 'students' | 'specific'
+          course_id: string | null
           is_published: boolean
           created_by: string | null
           created_at: string
@@ -666,6 +751,7 @@ export type Database = {
           title: string
           content: string
           target_audience?: 'all' | 'students' | 'specific'
+          course_id?: string | null
           is_published?: boolean
           created_by?: string | null
           created_at?: string
@@ -676,6 +762,7 @@ export type Database = {
           title?: string
           content?: string
           target_audience?: 'all' | 'students' | 'specific'
+          course_id?: string | null
           is_published?: boolean
           created_by?: string | null
           created_at?: string
@@ -752,9 +839,75 @@ export type Database = {
         }
         Relationships: []
       }
+      site_settings: {
+        Row: {
+          key: string
+          value: Json
+          updated_at: string
+        }
+        Insert: {
+          key: string
+          value: Json
+          updated_at?: string
+        }
+        Update: {
+          key?: string
+          value?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      rate_limits: {
+        Row: {
+          key: string
+          window_start: string
+          count: number
+        }
+        Insert: {
+          key: string
+          window_start: string
+          count?: number
+        }
+        Update: {
+          key?: string
+          window_start?: string
+          count?: number
+        }
+        Relationships: []
+      }
     }
-    Views: {}
-    Functions: {}
-    Enums: {}
+    Views: {
+      lesson_catalog: {
+        Row: {
+          id: string
+          course_id: string
+          module_id: string
+          title: string
+          lesson_type: string
+          video_duration_seconds: number
+          order_index: number
+          is_preview: boolean
+        }
+        Relationships: []
+      }
+    }
+    Functions: {
+      has_role: { Args: { r: string }; Returns: boolean }
+      is_admin: { Args: Record<string, never>; Returns: boolean }
+      is_admin_or_teacher: { Args: Record<string, never>; Returns: boolean }
+      is_enrolled_in_course: { Args: { course_uuid: string }; Returns: boolean }
+      start_quiz_attempt: { Args: { p_quiz_id: string }; Returns: Json }
+      save_quiz_answer: {
+        Args: { p_attempt_id: string; p_question_id: string; p_option_id: string | null }
+        Returns: undefined
+      }
+      submit_quiz_attempt: { Args: { p_attempt_id: string }; Returns: Json }
+      get_attempt_review: { Args: { p_attempt_id: string }; Returns: Json }
+      verify_certificate: { Args: { p_verification_id: string }; Returns: Json }
+      claim_certificate: { Args: { p_course_id: string }; Returns: Json }
+      enroll_free_course: { Args: { p_course_id: string }; Returns: Json }
+      increment_rate_limit: { Args: { p_key: string; p_window_start: string }; Returns: number }
+    }
+    Enums: Record<string, never>
   }
 }

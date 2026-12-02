@@ -1,10 +1,18 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { safeRedirectPath } from '@/lib/authz'
+import { isSupabaseConfigured } from '@/lib/env'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/ogrenci/panel'
+  const type = searchParams.get('type')
+  const fallback = type === 'recovery' ? '/sifre-sifirla' : '/ogrenci/panel'
+  const next = safeRedirectPath(searchParams.get('next'), fallback)
+
+  if (!isSupabaseConfigured()) {
+    return NextResponse.redirect(`${origin}/giris?error=not_configured`)
+  }
 
   if (code) {
     try {
@@ -14,8 +22,7 @@ export async function GET(request: Request) {
         return NextResponse.redirect(`${origin}${next}`)
       }
     } catch {
-      // In demo mode or if auth server is unreachable, proceed to student dashboard
-      return NextResponse.redirect(`${origin}${next}`)
+      return NextResponse.redirect(`${origin}/giris?error=auth_callback_error`)
     }
   }
 

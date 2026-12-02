@@ -1,242 +1,129 @@
-'use client'
-
-import * as React from 'react'
 import Link from 'next/link'
-import { DEMO_QUIZZES } from '@/lib/demo-data'
-import { Button } from '@/components/ui/button'
+import { HelpCircle, Clock, CheckCircle2, Play, Award, Eye } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
-import {
-  HelpCircle,
-  Clock,
-  Award,
-  CheckCircle2,
-  XCircle,
-  RotateCcw,
-  ArrowRight,
-  ShieldAlert,
-} from 'lucide-react'
-import { toast } from '@/hooks/use-toast'
+import { Button } from '@/components/ui/button'
+import { requireStudent } from '@/lib/auth'
+import { getAvailableQuizzes } from '@/services/student'
+import { attemptsRemaining } from '@/lib/scoring'
 
-export default function StudentQuizzesPage() {
-  const quiz = DEMO_QUIZZES['q-a1-1']
-  const [currentIdx, setCurrentIdx] = React.useState(0)
-  const [selectedAnswers, setSelectedAnswers] = React.useState<Record<string, string>>({})
-  const [isSubmitted, setIsSubmitted] = React.useState(false)
-
-  const currentQ = quiz.questions[currentIdx]
-  const totalQuestions = quiz.questions.length
-  const progressPct = Math.round(((currentIdx + 1) / totalQuestions) * 100)
-
-  const handleSelectOption = (optId: string) => {
-    if (isSubmitted) return
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [currentQ.id]: optId,
-    }))
-  }
-
-  const handleNext = () => {
-    if (currentIdx < totalQuestions - 1) {
-      setCurrentIdx((prev) => prev + 1)
-    } else {
-      setIsSubmitted(true)
-      toast({
-        title: 'Sınav Tamamlandı!',
-        description: 'Puanınız ve cevap analiziniz hazır.',
-      })
-    }
-  }
-
-  // Calculate score
-  let correctCount = 0
-  quiz.questions.forEach((q) => {
-    if (selectedAnswers[q.id] === q.correct_option_id) {
-      correctCount += 1
-    }
-  })
-
-  const scorePct = Math.round((correctCount / totalQuestions) * 100)
-  const isPassed = scorePct >= quiz.passing_percentage
-
-  const resetQuiz = () => {
-    setCurrentIdx(0)
-    setSelectedAnswers({})
-    setIsSubmitted(false)
-  }
+export default async function StudentQuizzesPage() {
+  const session = await requireStudent('/ogrenci/testlerim')
+  const quizzes = await getAvailableQuizzes(session.user.id)
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      {/* Quiz Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-border/70">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Badge variant="gold" className="text-xs font-bold">
-              {quiz.difficulty}
-            </Badge>
-            <span className="text-xs text-muted-foreground">
-              Geçme Notu: %{quiz.passing_percentage}
-            </span>
-          </div>
-          <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-foreground">
-            {quiz.title}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {quiz.description}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-muted/60 text-muted-foreground">
-          <Clock className="h-4 w-4 text-royal-600" />
-          <span>Süre: {quiz.time_limit_minutes} Dakika</span>
-        </div>
+    <div className="space-y-8">
+      <div>
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
+          Testlerim
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Kayıtlı olduğunuz kurslara ait değerlendirme sınavları. Cevaplarınız sunucu tarafında güvenle değerlendirilir.
+        </p>
       </div>
 
-      {!isSubmitted ? (
-        /* In-Progress Quiz */
-        <div className="rounded-3xl border border-border/70 bg-card p-6 sm:p-10 shadow-lg space-y-6">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-royal-600 dark:text-royal-400">
-              Soru {currentIdx + 1} / {totalQuestions}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              %{progressPct} Tamamlandı
-            </span>
-          </div>
-
-          <Progress value={progressPct} className="h-2" />
-
-          {/* Question Text */}
-          <div className="py-4">
-            <h2 className="font-display font-bold text-xl sm:text-2xl text-foreground leading-snug">
-              {currentQ.question_text}
-            </h2>
-          </div>
-
-          {/* Options */}
-          <div className="space-y-3">
-            {currentQ.options.map((opt) => {
-              const isSelected = selectedAnswers[currentQ.id] === opt.id
-              return (
-                <button
-                  key={opt.id}
-                  onClick={() => handleSelectOption(opt.id)}
-                  className={`w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between ${
-                    isSelected
-                      ? 'border-royal-600 bg-royal-50/50 dark:bg-royal-950/40 font-semibold shadow-sm'
-                      : 'border-border/70 hover:border-royal-600/40 hover:bg-muted/40'
-                  }`}
-                >
-                  <span className="text-sm sm:text-base text-foreground">
-                    {opt.option_text}
-                  </span>
-                  <div
-                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                      isSelected
-                        ? 'border-royal-600 bg-royal-600 text-white'
-                        : 'border-muted-foreground/30'
-                    }`}
-                  >
-                    {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="pt-6 border-t border-border/60 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">
-              Taslak cevabınız anında kaydedilmektedir
-            </span>
-            <Button
-              onClick={handleNext}
-              disabled={!selectedAnswers[currentQ.id]}
-              className="bg-royal-600 hover:bg-royal-700 text-white rounded-xl font-bold px-6"
-            >
-              {currentIdx < totalQuestions - 1 ? 'Sonraki Soru' : 'Sınavı Bitir'}
-              <ArrowRight className="h-4 w-4 ml-1.5" />
-            </Button>
-          </div>
+      {quizzes.length === 0 ? (
+        <div className="p-12 rounded-3xl border border-border/70 bg-card text-center space-y-4">
+          <HelpCircle className="h-10 w-10 text-muted-foreground mx-auto" />
+          <h2 className="font-display font-bold text-xl text-foreground">
+            Henüz Aktif Bir Testiniz Bulunmuyor
+          </h2>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
+            Bir kursa kaydolduğunuzda modül sonu değerlendirme testleri burada listelenir.
+          </p>
+          <Button asChild className="bg-royal-600 hover:bg-royal-700 text-white rounded-xl">
+            <Link href="/ogrenci/kurslarim">Kurslarıma Git</Link>
+          </Button>
         </div>
       ) : (
-        /* Quiz Evaluation & Results */
-        <div className="rounded-3xl border border-border/70 bg-card p-8 sm:p-12 shadow-xl space-y-8 text-center">
-          <div
-            className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto border-2 ${
-              isPassed
-                ? 'bg-green-100 text-green-600 border-green-500/40 dark:bg-green-950'
-                : 'bg-rose-100 text-rose-600 border-rose-500/40 dark:bg-rose-950'
-            }`}
-          >
-            {isPassed ? <Award className="h-10 w-10" /> : <XCircle className="h-10 w-10" />}
-          </div>
-
-          <div>
-            <Badge
-              variant={isPassed ? 'success' : 'destructive'}
-              className="font-bold text-xs mb-2 px-3 py-1"
-            >
-              {isPassed ? 'Başarıyla Geçtiniz' : 'Geçme Notunun Altında Kaldınız'}
-            </Badge>
-
-            <h2 className="font-display text-3xl font-black text-foreground">
-              Sınav Puanınız: %{scorePct}
-            </h2>
-            <p className="text-muted-foreground mt-2 text-sm sm:text-base">
-              Toplam <strong>{totalQuestions}</strong> sorudan <strong>{correctCount}</strong> doğru yaptınız.
-              Geçme notu: %{quiz.passing_percentage}
-            </p>
-          </div>
-
-          {/* Explanations & Review List */}
-          <div className="text-left space-y-4 pt-6 border-t border-border/60">
-            <h3 className="font-display font-bold text-lg text-foreground">
-              Cevap ve Öğrenme Analizi
-            </h3>
-
-            <div className="space-y-4">
-              {quiz.questions.map((q) => {
-                const userAns = selectedAnswers[q.id]
-                const isCorrect = userAns === q.correct_option_id
-                return (
-                  <div
-                    key={q.id}
-                    className="p-5 rounded-2xl bg-muted/30 border border-border/70 space-y-2 text-xs"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="font-semibold text-foreground text-sm">
-                        {q.question_text}
-                      </span>
-                      {isCorrect ? (
-                        <Badge variant="success" className="gap-1 shrink-0">
-                          <CheckCircle2 className="h-3 w-3" /> Doğru
-                        </Badge>
-                      ) : (
-                        <Badge variant="destructive" className="gap-1 shrink-0">
-                          <XCircle className="h-3 w-3" /> Yanlış
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {quizzes.map((q) => {
+            const remaining = attemptsRemaining(q.max_attempts, q.attempts_used)
+            const exhausted = remaining !== null && remaining === 0 && !q.in_progress
+            return (
+              <div
+                key={q.id}
+                className="p-6 rounded-3xl border border-border/80 bg-card shadow-sm flex flex-col justify-between space-y-5"
+              >
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {q.difficulty && <Badge variant="gold">{q.difficulty}</Badge>}
+                      {q.passed && (
+                        <Badge variant="success">
+                          <CheckCircle2 className="h-3 w-3 mr-1" /> Geçildi
                         </Badge>
                       )}
+                      {q.in_progress && <Badge variant="royal">Devam Eden Deneme</Badge>}
                     </div>
-                    <p className="text-muted-foreground leading-relaxed pt-1">
-                      <strong>Öğretmen Açıklaması:</strong> {q.explanation}
-                    </p>
+                    {q.best_score !== null && (
+                      <span className="text-xs font-bold text-royal-600 dark:text-royal-400">
+                        En Yüksek: %{Math.round(q.best_score)}
+                      </span>
+                    )}
                   </div>
-                )
-              })}
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-            <Button variant="outline" onClick={resetQuiz} className="gap-2 rounded-xl">
-              <RotateCcw className="h-4 w-4" />
-              Sınavı Tekrar Dene
-            </Button>
-            <Link href="/ogrenci/kurslarim">
-              <Button className="bg-royal-600 hover:bg-royal-700 text-white rounded-xl font-bold">
-                Kurslarıma Dön
-              </Button>
-            </Link>
-          </div>
+                  <div>
+                    <h2 className="font-display font-bold text-lg text-foreground">{q.title}</h2>
+                    {q.course?.title && (
+                      <p className="text-xs font-semibold text-royal-600 dark:text-royal-400 mt-0.5">
+                        {q.course.title}
+                      </p>
+                    )}
+                    {q.description && (
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 leading-relaxed">
+                        {q.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-4 text-xs text-muted-foreground pt-2 border-t border-border/60">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5 text-royal-600" />
+                      {q.time_limit_minutes > 0 ? `${q.time_limit_minutes} Dakika` : 'Süre Sınırı Yok'}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Award className="h-3.5 w-3.5 text-gold-500" />
+                      Geçme: %{q.passing_percentage}
+                    </span>
+                    <span>
+                      Deneme: {q.attempts_used}
+                      {q.max_attempts > 0 ? ` / ${q.max_attempts}` : ' (Sınırsız)'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  {exhausted ? (
+                    <Button disabled variant="outline" className="rounded-xl flex-1">
+                      Deneme Hakkı Doldu
+                    </Button>
+                  ) : (
+                    <Button
+                      asChild
+                      className="bg-royal-600 hover:bg-royal-700 text-white rounded-xl font-bold flex-1"
+                    >
+                      <Link href={`/ogrenci/test/${q.id}`}>
+                        <Play className="h-4 w-4 mr-1.5" />
+                        {q.in_progress
+                          ? 'Testi Sürdür'
+                          : q.attempts_used > 0
+                            ? 'Tekrar Çöz'
+                            : 'Teste Başla'}
+                      </Link>
+                    </Button>
+                  )}
+
+                  {q.latest_submitted_attempt_id && (
+                    <Button asChild variant="outline" className="rounded-xl">
+                      <Link href={`/ogrenci/sonuclarim/${q.latest_submitted_attempt_id}`}>
+                        <Eye className="h-4 w-4 mr-1.5" /> Sonucu Gör
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
     </div>

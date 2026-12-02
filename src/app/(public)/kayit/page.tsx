@@ -3,7 +3,7 @@ import { RegisterForm } from '@/features/auth/register-form'
 import { GraduationCap } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Kayıt Ol — Cenk Uluşık English Academy',
+  title: 'Kayıt Ol',
   description: 'Ücretsiz öğrenci hesabı oluşturun ve hemen İngilizce öğrenmeye başlayın.',
 }
 

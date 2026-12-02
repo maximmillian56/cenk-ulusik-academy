@@ -31,6 +31,9 @@ export const ROUTES = {
   login: '/giris',
   register: '/kayit',
   forgotPassword: '/sifremi-unuttum',
+  resetPassword: '/sifre-sifirla',
+  setup: '/kurulum',
+  certificateLookup: '/sertifika',
   privacy: '/gizlilik',
   kvkk: '/kvkk',
   student: {

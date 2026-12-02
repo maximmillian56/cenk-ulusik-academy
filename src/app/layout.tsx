@@ -41,16 +41,18 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'tr_TR',
     alternateLocale: 'en_US',
-    url: 'https://cenkulusik.com',
+    url: process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com',
     siteName: 'Cenk Uluşık English Academy',
     title: 'Cenk Uluşık English Academy — İngilizceyi Özgüvenle Konuş',
     description:
       'Cenk Uluşık ile profesyonel İngilizce eğitimi. A1\'den C1\'e kadar kapsamlı kurslar.',
+    images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'Cenk Uluşık English Academy' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Cenk Uluşık English Academy',
     description: 'İngilizceyi Sadece Öğrenme, Özgüvenle Konuş!',
+    images: ['/og-image.svg'],
   },
   robots: {
     index: true,

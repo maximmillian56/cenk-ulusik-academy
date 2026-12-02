@@ -18,7 +18,9 @@ export interface PlaybackSource {
   notice?: string
 }
 
-const DEMO_FALLBACK = process.env.NEXT_PUBLIC_DEMO_VIDEO_URL || '/demo/demo-lesson.mp4'
+const DEMO_FALLBACK =
+  process.env.NEXT_PUBLIC_DEMO_VIDEO_URL ||
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
 
 export async function resolvePlayback(provider: VideoProvider, ref: string | null): Promise<PlaybackSource> {
   if (!ref && provider !== 'demo') {

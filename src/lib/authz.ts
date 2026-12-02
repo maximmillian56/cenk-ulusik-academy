@@ -42,7 +42,7 @@ export function isValidRole(value: unknown): value is UserRole {
 
 /** Picks the highest privileged role among DB rows; ignores unknown values. */
 export function resolveHighestRole(roles: unknown[]): UserRole {
-  let best: UserRole = roles.length ? 'student' : 'student'
+  let best: UserRole = 'student'
   for (const r of roles) {
     if (isValidRole(r) && ROLE_RANK[r] > ROLE_RANK[best]) best = r
   }
