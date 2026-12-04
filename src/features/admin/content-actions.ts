@@ -1,6 +1,7 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { CACHE_TAGS } from '@/services/catalog'
 import { z } from 'zod'
 import { fail, guard, audit, safeDbError, type ActionResult } from '@/lib/server-action'
 import {
@@ -196,6 +197,7 @@ export async function saveBlogPost(id: string | null, input: unknown): Promise<A
     revalidatePath('/admin/blog')
     revalidatePath('/blog')
     revalidatePath(`/blog/${row.slug}`)
+    revalidateTag(CACHE_TAGS.blog)
     return { ok: true, data: { id }, message: 'Blog yazısı güncellendi.' }
   }
 
@@ -209,6 +211,7 @@ export async function saveBlogPost(id: string | null, input: unknown): Promise<A
   await audit(g.session.user.id, 'blog.created', 'blog_post', newId)
   revalidatePath('/admin/blog')
   revalidatePath('/blog')
+  revalidateTag(CACHE_TAGS.blog)
   return { ok: true, data: { id: newId }, message: 'Blog yazısı oluşturuldu.' }
 }
 
@@ -220,6 +223,7 @@ export async function deleteBlogPost(id: string): Promise<ActionResult> {
   if (error) return fail(safeDbError(error))
   revalidatePath('/admin/blog')
   revalidatePath('/blog')
+  revalidateTag(CACHE_TAGS.blog)
   return { ok: true, message: 'Blog yazısı silindi.' }
 }
 
@@ -259,6 +263,7 @@ export async function saveTestimonial(id: string | null, input: unknown): Promis
   revalidatePath('/admin/yorumlar')
   revalidatePath('/yorumlar')
   revalidatePath('/')
+  revalidateTag(CACHE_TAGS.testimonials)
   return { ok: true, message: id ? 'Yorum güncellendi.' : 'Yorum eklendi.' }
 }
 
@@ -271,6 +276,7 @@ export async function setTestimonialApproval(id: string, approved: boolean): Pro
   revalidatePath('/admin/yorumlar')
   revalidatePath('/yorumlar')
   revalidatePath('/')
+  revalidateTag(CACHE_TAGS.testimonials)
   return { ok: true, message: approved ? 'Yorum onaylandı ve yayınlandı.' : 'Yorum yayından kaldırıldı.' }
 }
 
@@ -283,6 +289,7 @@ export async function deleteTestimonial(id: string): Promise<ActionResult> {
   revalidatePath('/admin/yorumlar')
   revalidatePath('/yorumlar')
   revalidatePath('/')
+  revalidateTag(CACHE_TAGS.testimonials)
   return { ok: true, message: 'Yorum silindi.' }
 }
 
@@ -339,5 +346,6 @@ export async function saveSiteSettings(input: unknown): Promise<ActionResult> {
   await audit(g.session.user.id, 'settings.updated', 'site_settings')
   revalidatePath('/', 'layout')
   revalidatePath('/admin/ayarlar')
+  revalidateTag(CACHE_TAGS.settings)
   return { ok: true, message: 'Platform ayarları kaydedildi.' }
 }

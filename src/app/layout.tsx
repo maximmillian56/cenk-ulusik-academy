@@ -1,7 +1,9 @@
+import * as React from 'react'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { Toaster } from '@/components/ui/toaster'
+import { NavigationProgress } from '@/components/shared/navigation-progress'
 import './globals.css'
 
 const inter = Inter({
@@ -129,6 +131,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <React.Suspense fallback={null}>
+            <NavigationProgress />
+          </React.Suspense>
           {children}
           <Toaster />
         </ThemeProvider>

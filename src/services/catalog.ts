@@ -1,12 +1,22 @@
+import { unstable_cache } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { isDemoContentEnabled, isSupabaseConfigured } from '@/lib/env'
 import { DEMO_COURSES, DEMO_BLOG_POSTS, DEMO_TESTIMONIALS } from '@/lib/demo-data'
 import { CONTACT_EMAIL, WHATSAPP_NUMBER } from '@/lib/constants'
 import type { CatalogLesson, CourseRow, ModuleRow } from '@/types/models'
 
+export const CACHE_TAGS = {
+  courses: 'catalog-courses',
+  blog: 'catalog-blog',
+  testimonials: 'catalog-testimonials',
+  settings: 'site-settings',
+} as const
+
 /**
- * Public catalog reads. When Supabase is not configured AND demo mode is on,
- * clearly labeled demo content is returned with `isDemo: true` so the UI can show a banner.
+ * Public catalog reads backed by Next.js Data Cache (`unstable_cache`, 120s TTL + instant
+ * `revalidateTag` on admin edits) so public navigation responds in milliseconds without
+ * hitting distant DB regions on every click.
  */
 export interface PublicCourse {
   id: string
@@ -89,40 +99,25 @@ function demoToPublic(c: (typeof DEMO_COURSES)[number]): PublicCourse {
   }
 }
 
-export async function listPublishedCourses(opts: { level?: string; category?: string; q?: string } = {}): Promise<
-  CatalogResult<PublicCourse[]>
-> {
-  if (!isSupabaseConfigured()) {
-    if (!isDemoContentEnabled()) return { items: [], isDemo: false }
-    let items = DEMO_COURSES.map(demoToPublic)
-    if (opts.level) items = items.filter((c) => c.cefr_level === opts.level)
-    if (opts.category) items = items.filter((c) => c.category === opts.category)
-    if (opts.q) {
-      const needle = opts.q.toLocaleLowerCase('tr')
-      items = items.filter(
-        (c) =>
-          c.title.toLocaleLowerCase('tr').includes(needle) ||
-          (c.short_description ?? '').toLocaleLowerCase('tr').includes(needle)
-      )
+const fetchAllPublishedCoursesCached = unstable_cache(
+  async (): Promise<PublicCourse[]> => {
+    const supabase = createPublicClient()
+    if (!supabase) return []
+    const [{ data: courses }, { data: lessonRows }] = await Promise.all([
+      supabase
+        .from('courses')
+        .select('*')
+        .eq('status', 'published')
+        .eq('visibility', 'public')
+        .order('is_featured', { ascending: false })
+        .order('created_at', { ascending: false }),
+      supabase.from('lesson_catalog').select('course_id'),
+    ])
+    const counts: Record<string, number> = {}
+    for (const r of (lessonRows ?? []) as { course_id: string }[]) {
+      counts[r.course_id] = (counts[r.course_id] ?? 0) + 1
     }
-    return { items, isDemo: true }
-  }
-  const supabase = await createClient()
-  let query = supabase
-    .from('courses')
-    .select('*')
-    .eq('status', 'published')
-    .eq('visibility', 'public')
-    .order('is_featured', { ascending: false })
-    .order('created_at', { ascending: false })
-  if (opts.level) query = query.eq('cefr_level', opts.level)
-  if (opts.category) query = query.eq('category', opts.category)
-  if (opts.q) query = query.ilike('title', `%${opts.q.replace(/[%_]/g, '')}%`)
-  const { data: courses } = await query
-  const rows = (courses ?? []) as CourseRow[]
-  const counts = await lessonCounts(rows.map((r) => r.id))
-  return {
-    items: rows.map((r) => ({
+    return ((courses ?? []) as CourseRow[]).map((r) => ({
       id: r.id,
       title: r.title,
       slug: r.slug,
@@ -139,18 +134,38 @@ export async function listPublishedCourses(opts: { level?: string; category?: st
       lesson_count: counts[r.id] ?? 0,
       meta_title: r.meta_title,
       meta_description: r.meta_description,
-    })),
-    isDemo: false,
-  }
-}
+    }))
+  },
+  ['public-published-courses'],
+  { revalidate: 120, tags: [CACHE_TAGS.courses] }
+)
 
-async function lessonCounts(courseIds: string[]): Promise<Record<string, number>> {
-  if (!courseIds.length) return {}
-  const supabase = await createClient()
-  const { data } = await supabase.from('lesson_catalog').select('course_id').in('course_id', courseIds)
-  const out: Record<string, number> = {}
-  for (const r of (data ?? []) as { course_id: string }[]) out[r.course_id] = (out[r.course_id] ?? 0) + 1
-  return out
+export async function listPublishedCourses(
+  opts: { level?: string; category?: string; q?: string } = {}
+): Promise<CatalogResult<PublicCourse[]>> {
+  let items: PublicCourse[]
+  let isDemo = false
+
+  if (!isSupabaseConfigured()) {
+    if (!isDemoContentEnabled()) return { items: [], isDemo: false }
+    items = DEMO_COURSES.map(demoToPublic)
+    isDemo = true
+  } else {
+    items = await fetchAllPublishedCoursesCached()
+  }
+
+  if (opts.level) items = items.filter((c) => c.cefr_level === opts.level)
+  if (opts.category) items = items.filter((c) => c.category === opts.category)
+  if (opts.q) {
+    const needle = opts.q.toLocaleLowerCase('tr')
+    items = items.filter(
+      (c) =>
+        c.title.toLocaleLowerCase('tr').includes(needle) ||
+        (c.short_description ?? '').toLocaleLowerCase('tr').includes(needle)
+    )
+  }
+
+  return { items, isDemo }
 }
 
 export interface CourseOutlineLesson extends CatalogLesson {
@@ -161,6 +176,65 @@ export interface CourseOutlineLesson extends CatalogLesson {
 export interface CourseOutline {
   course: PublicCourse
   modules: (ModuleRow & { lessons: CourseOutlineLesson[] })[]
+}
+
+function fetchCourseBySlugCached(slug: string) {
+  return unstable_cache(
+    async (): Promise<CourseOutline | null> => {
+      const supabase = createPublicClient()
+      if (!supabase) return null
+      const { data: course } = await supabase
+        .from('courses')
+        .select('*')
+        .eq('slug', slug)
+        .eq('status', 'published')
+        .maybeSingle()
+      if (!course) return null
+      const c = course as CourseRow
+      const [{ data: modules }, { data: lessons }, { data: previewLessons }] = await Promise.all([
+        supabase.from('course_modules').select('*').eq('course_id', c.id).order('order_index'),
+        supabase.from('lesson_catalog').select('*').eq('course_id', c.id).order('order_index'),
+        supabase
+          .from('lessons')
+          .select('id,description,video_url,video_provider')
+          .eq('course_id', c.id)
+          .eq('is_preview', true)
+          .eq('is_published', true),
+      ])
+      const previewMap = new Map(
+        (
+          (previewLessons ?? []) as {
+            id: string
+            description: string | null
+            video_url: string | null
+            video_provider: string | null
+          }[]
+        ).map((p) => [p.id, p])
+      )
+      const ls: CourseOutlineLesson[] = ((lessons ?? []) as CatalogLesson[]).map((l) => {
+        const p = previewMap.get(l.id)
+        return {
+          ...l,
+          description: p?.description ?? null,
+          video_url: p?.video_provider === 'demo' ? p.video_url : null,
+        }
+      })
+      return {
+        course: {
+          ...c,
+          prerequisites: c.prerequisites ?? [],
+          teacher_name: 'Cenk Uluşık',
+          lesson_count: ls.length,
+        },
+        modules: ((modules ?? []) as ModuleRow[]).map((m) => ({
+          ...m,
+          lessons: ls.filter((l) => l.module_id === m.id),
+        })),
+      }
+    },
+    ['public-course-by-slug', slug],
+    { revalidate: 120, tags: [CACHE_TAGS.courses] }
+  )()
 }
 
 export async function getCourseBySlug(slug: string): Promise<CatalogResult<CourseOutline | null>> {
@@ -194,53 +268,8 @@ export async function getCourseBySlug(slug: string): Promise<CatalogResult<Cours
       },
     }
   }
-  const supabase = await createClient()
-  const { data: course } = await supabase
-    .from('courses')
-    .select('*')
-    .eq('slug', slug)
-    .eq('status', 'published')
-    .maybeSingle()
-  if (!course) return { items: null, isDemo: false }
-  const c = course as CourseRow
-  const [{ data: modules }, { data: lessons }, { data: previewLessons }] = await Promise.all([
-    supabase.from('course_modules').select('*').eq('course_id', c.id).order('order_index'),
-    supabase.from('lesson_catalog').select('*').eq('course_id', c.id).order('order_index'),
-    supabase
-      .from('lessons')
-      .select('id,description,video_url,video_provider')
-      .eq('course_id', c.id)
-      .eq('is_preview', true)
-      .eq('is_published', true),
-  ])
-  const previewMap = new Map(
-    ((previewLessons ?? []) as { id: string; description: string | null; video_url: string | null; video_provider: string | null }[]).map(
-      (p) => [p.id, p]
-    )
-  )
-  const ls: CourseOutlineLesson[] = ((lessons ?? []) as CatalogLesson[]).map((l) => {
-    const p = previewMap.get(l.id)
-    return {
-      ...l,
-      description: p?.description ?? null,
-      video_url: p?.video_provider === 'demo' ? p.video_url : null,
-    }
-  })
-  return {
-    isDemo: false,
-    items: {
-      course: {
-        ...c,
-        prerequisites: c.prerequisites ?? [],
-        teacher_name: 'Cenk Uluşık',
-        lesson_count: ls.length,
-      },
-      modules: ((modules ?? []) as ModuleRow[]).map((m) => ({
-        ...m,
-        lessons: ls.filter((l) => l.module_id === m.id),
-      })),
-    },
-  }
+  const items = await fetchCourseBySlugCached(slug)
+  return { items, isDemo: false }
 }
 
 export interface PublicPost {
@@ -258,26 +287,33 @@ export interface PublicPost {
   meta_description?: string | null
 }
 
+const fetchPublishedPostsCached = unstable_cache(
+  async (): Promise<PublicPost[]> => {
+    const supabase = createPublicClient()
+    if (!supabase) return []
+    const { data } = await supabase
+      .from('blog_posts')
+      .select('id,title,slug,excerpt,cover_image_url,category,tags,published_at,content,meta_title,meta_description')
+      .eq('is_published', true)
+      .lte('published_at', new Date().toISOString())
+      .order('published_at', { ascending: false })
+    return ((data ?? []) as PublicPost[]).map((p) => ({
+      ...p,
+      tags: p.tags ?? [],
+      author: 'Cenk Uluşık',
+    }))
+  },
+  ['public-published-posts'],
+  { revalidate: 120, tags: [CACHE_TAGS.blog] }
+)
+
 export async function listPublishedPosts(): Promise<CatalogResult<PublicPost[]>> {
   if (!isSupabaseConfigured()) {
     if (!isDemoContentEnabled()) return { items: [], isDemo: false }
     return { items: DEMO_BLOG_POSTS.map((p) => ({ ...p })), isDemo: true }
   }
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from('blog_posts')
-    .select('id,title,slug,excerpt,cover_image_url,category,tags,published_at,content,meta_title,meta_description')
-    .eq('is_published', true)
-    .lte('published_at', new Date().toISOString())
-    .order('published_at', { ascending: false })
-  return {
-    items: ((data ?? []) as PublicPost[]).map((p) => ({
-      ...p,
-      tags: p.tags ?? [],
-      author: 'Cenk Uluşık',
-    })),
-    isDemo: false,
-  }
+  const items = await fetchPublishedPostsCached()
+  return { items, isDemo: false }
 }
 
 export async function getPostBySlug(slug: string): Promise<CatalogResult<PublicPost | null>> {
@@ -285,20 +321,9 @@ export async function getPostBySlug(slug: string): Promise<CatalogResult<PublicP
     if (!isDemoContentEnabled()) return { items: null, isDemo: false }
     return { items: DEMO_BLOG_POSTS.find((p) => p.slug === slug) ?? null, isDemo: true }
   }
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from('blog_posts')
-    .select('*')
-    .eq('slug', slug)
-    .eq('is_published', true)
-    .lte('published_at', new Date().toISOString())
-    .maybeSingle()
-  if (!data) return { items: null, isDemo: false }
-  const post = data as PublicPost
-  return {
-    items: { ...post, tags: post.tags ?? [], author: 'Cenk Uluşık' },
-    isDemo: false,
-  }
+  const posts = await fetchPublishedPostsCached()
+  const found = posts.find((p) => p.slug === slug) ?? null
+  return { items: found, isDemo: false }
 }
 
 export interface PublicTestimonial {
@@ -310,6 +335,30 @@ export interface PublicTestimonial {
   course_title?: string | null
   created_at: string
 }
+
+const fetchApprovedTestimonialsCached = unstable_cache(
+  async (): Promise<PublicTestimonial[]> => {
+    const supabase = createPublicClient()
+    if (!supabase) return []
+    const { data } = await supabase
+      .from('testimonials')
+      .select('id,student_name,student_title,content,rating,created_at,course:courses(title)')
+      .eq('is_approved', true)
+      .order('created_at', { ascending: false })
+      .limit(50)
+    return ((data ?? []) as unknown as (PublicTestimonial & { course?: { title: string } | null })[]).map((t) => ({
+      id: t.id,
+      student_name: t.student_name,
+      student_title: t.student_title,
+      content: t.content,
+      rating: t.rating,
+      course_title: t.course?.title ?? null,
+      created_at: t.created_at,
+    }))
+  },
+  ['public-approved-testimonials'],
+  { revalidate: 120, tags: [CACHE_TAGS.testimonials] }
+)
 
 /**
  * Approved student testimonials.
@@ -332,44 +381,52 @@ export async function listApprovedTestimonials(limit = 12): Promise<CatalogResul
       isDemo: true,
     }
   }
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from('testimonials')
-    .select('id,student_name,student_title,content,rating,created_at,course:courses(title)')
-    .eq('is_approved', true)
-    .order('created_at', { ascending: false })
-    .limit(limit)
-  return {
-    items: ((data ?? []) as unknown as (PublicTestimonial & { course?: { title: string } | null })[]).map((t) => ({
-      id: t.id,
-      student_name: t.student_name,
-      student_title: t.student_title,
-      content: t.content,
-      rating: t.rating,
-      course_title: t.course?.title ?? null,
-      created_at: t.created_at,
-    })),
-    isDemo: false,
-  }
+  const all = await fetchApprovedTestimonialsCached()
+  return { items: all.slice(0, limit), isDemo: false }
 }
+
+const fetchSiteSettingsCached = unstable_cache(
+  async (): Promise<PublicSiteSettings> => {
+    const supabase = createPublicClient()
+    if (!supabase) return DEFAULT_SITE_SETTINGS
+    const { data } = await supabase
+      .from('site_settings')
+      .select('key,value')
+      .in('key', ['contact', 'teacher', 'features'])
+    const map = new Map(
+      ((data ?? []) as { key: string; value: Record<string, unknown> }[]).map((r) => [r.key, r.value])
+    )
+    return {
+      contact: {
+        ...DEFAULT_SITE_SETTINGS.contact,
+        ...(map.get('contact') as Partial<PublicSiteSettings['contact']> | undefined),
+      },
+      teacher: {
+        ...DEFAULT_SITE_SETTINGS.teacher,
+        ...(map.get('teacher') as Partial<PublicSiteSettings['teacher']> | undefined),
+      },
+      features: {
+        ...DEFAULT_SITE_SETTINGS.features,
+        ...(map.get('features') as Partial<PublicSiteSettings['features']> | undefined),
+      },
+    }
+  },
+  ['public-site-settings'],
+  { revalidate: 120, tags: [CACHE_TAGS.settings] }
+)
 
 export async function getSiteSetting<T>(key: string, fallback: T): Promise<T> {
   if (!isSupabaseConfigured()) return fallback
-  const supabase = await createClient()
+  const supabase = createPublicClient()
+  if (!supabase) return fallback
   const { data } = await supabase.from('site_settings').select('value').eq('key', key).maybeSingle()
-  return ((data?.value as T) ?? fallback) as T
+  const row = data as { value?: T } | null
+  return (row?.value ?? fallback) as T
 }
 
 export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
   if (!isSupabaseConfigured()) return DEFAULT_SITE_SETTINGS
-  const supabase = await createClient()
-  const { data } = await supabase.from('site_settings').select('key,value').in('key', ['contact', 'teacher', 'features'])
-  const map = new Map(((data ?? []) as { key: string; value: Record<string, unknown> }[]).map((r) => [r.key, r.value]))
-  return {
-    contact: { ...DEFAULT_SITE_SETTINGS.contact, ...(map.get('contact') as Partial<PublicSiteSettings['contact']> | undefined) },
-    teacher: { ...DEFAULT_SITE_SETTINGS.teacher, ...(map.get('teacher') as Partial<PublicSiteSettings['teacher']> | undefined) },
-    features: { ...DEFAULT_SITE_SETTINGS.features, ...(map.get('features') as Partial<PublicSiteSettings['features']> | undefined) },
-  }
+  return fetchSiteSettingsCached()
 }
 
 export interface VerifiedCertificate {

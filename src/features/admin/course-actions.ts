@@ -1,6 +1,7 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { CACHE_TAGS } from '@/services/catalog'
 import { z } from 'zod'
 import { fail, guard, audit, safeDbError, type ActionResult } from '@/lib/server-action'
 import {
@@ -48,6 +49,7 @@ export async function saveCourse(id: string | null, input: unknown): Promise<Act
     revalidatePath('/admin/kurslar')
     revalidatePath(`/admin/kurslar/${id}/duzenle`)
     revalidatePath('/kurslar')
+    revalidateTag(CACHE_TAGS.courses)
     if (ex?.slug) revalidatePath(`/kurslar/${ex.slug}`)
     revalidatePath(`/kurslar/${parsed.data.slug}`)
     return { ok: true, data: { id }, message: 'Kurs kaydedildi.' }
@@ -64,6 +66,7 @@ export async function saveCourse(id: string | null, input: unknown): Promise<Act
   await audit(g.session.user.id, 'course.created', 'course', newId)
   revalidatePath('/admin/kurslar')
   revalidatePath('/kurslar')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, data: { id: newId }, message: 'Kurs oluşturuldu.' }
 }
 
@@ -84,6 +87,7 @@ export async function setCourseStatus(
   revalidatePath('/admin/kurslar')
   revalidatePath(`/admin/kurslar/${id}/duzenle`)
   revalidatePath('/kurslar')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, message: 'Kurs durumu güncellendi.' }
 }
 
@@ -96,6 +100,7 @@ export async function deleteCourse(id: string): Promise<ActionResult> {
   await audit(g.session.user.id, 'course.deleted', 'course', id)
   revalidatePath('/admin/kurslar')
   revalidatePath('/kurslar')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, message: 'Kurs kalıcı olarak silindi.' }
 }
 
@@ -126,6 +131,7 @@ export async function uploadCourseCover(
   revalidatePath(`/admin/kurslar/${courseId}/duzenle`)
   revalidatePath('/admin/kurslar')
   revalidatePath('/kurslar')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, data: { url: data.publicUrl }, message: 'Kapak görseli yüklendi.' }
 }
 
@@ -146,6 +152,7 @@ export async function createModule(input: unknown): Promise<ActionResult> {
   if (error) return fail(safeDbError(error))
   revalidatePath(`/admin/kurslar/${parsed.data.course_id}/duzenle`)
   revalidatePath('/admin/moduller')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, message: 'Modül eklendi.' }
 }
 
@@ -166,6 +173,7 @@ export async function updateModule(
     .eq('id', id)
   if (error) return fail(safeDbError(error))
   revalidatePath('/admin', 'layout')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, message: 'Modül güncellendi.' }
 }
 
@@ -177,6 +185,7 @@ export async function deleteModule(id: string): Promise<ActionResult> {
   if (error) return fail(safeDbError(error))
   await audit(g.session.user.id, 'module.deleted', 'course_module', id)
   revalidatePath('/admin', 'layout')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, message: 'Modül ve içindeki dersler silindi.' }
 }
 
@@ -211,6 +220,7 @@ async function move(
     await g.supabase.from(table).update({ order_index: i + 1 }).eq('id', reordered[i].id)
   }
   revalidatePath('/admin', 'layout')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true } as ActionResult
 }
 
@@ -253,6 +263,7 @@ export async function saveLesson(id: string | null, input: unknown): Promise<Act
     if (error) return fail(safeDbError(error))
     await audit(g.session.user.id, 'lesson.updated', 'lesson', id)
     revalidatePath('/admin', 'layout')
+    revalidateTag(CACHE_TAGS.courses)
     return { ok: true, data: { id }, message: 'Ders kaydedildi.' }
   }
   const { count } = await g.supabase
@@ -268,6 +279,7 @@ export async function saveLesson(id: string | null, input: unknown): Promise<Act
   const newId = (data as { id: string }).id
   await audit(g.session.user.id, 'lesson.created', 'lesson', newId)
   revalidatePath('/admin', 'layout')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, data: { id: newId }, message: 'Ders oluşturuldu.' }
 }
 
@@ -279,6 +291,7 @@ export async function deleteLesson(id: string): Promise<ActionResult> {
   if (error) return fail(safeDbError(error))
   await audit(g.session.user.id, 'lesson.deleted', 'lesson', id)
   revalidatePath('/admin', 'layout')
+  revalidateTag(CACHE_TAGS.courses)
   return { ok: true, message: 'Ders silindi.' }
 }
 
@@ -432,6 +445,7 @@ export async function setStudentStatus(
   await audit(g.session.user.id, `student.${status}`, 'profile', studentId)
   revalidatePath(`/admin/ogrenciler/${studentId}`)
   revalidatePath('/admin/ogrenciler')
+  revalidateTag(`user-session-${studentId}`)
   return {
     ok: true,
     message: status === 'suspended' ? 'Hesap askıya alındı.' : 'Hesap yeniden etkinleştirildi.',
@@ -454,6 +468,7 @@ export async function assignRole(targetId: string, role: string): Promise<Action
   await audit(g.session.user.id, 'role.assigned', 'profile', targetId, { role })
   revalidatePath(`/admin/ogrenciler/${targetId}`)
   revalidatePath('/admin/ogrenciler')
+  revalidateTag(`user-session-${targetId}`)
   return { ok: true, message: 'Rol güncellendi.' }
 }
 
@@ -467,5 +482,6 @@ export async function deleteUserAccount(targetId: string): Promise<ActionResult>
   const { error } = await admin.auth.admin.deleteUser(targetId)
   if (error) return fail('Hesap silinemedi.')
   revalidatePath('/admin/ogrenciler')
+  revalidateTag(`user-session-${targetId}`)
   return { ok: true, message: 'Hesap ve ilişkili kişisel veriler silindi.' }
 }

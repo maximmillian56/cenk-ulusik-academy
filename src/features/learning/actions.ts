@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { fail, guard, audit, rateLimit, safeDbError, type ActionResult } from '@/lib/server-action'
@@ -291,6 +291,7 @@ export async function updateProfile(input: unknown): Promise<ActionResult> {
   const { error } = await g.supabase.from('profiles').update(parsed.data).eq('id', g.session.user.id)
   if (error) return fail(safeDbError(error))
   revalidatePath('/ogrenci', 'layout')
+  revalidateTag(`user-session-${g.session.user.id}`)
   return { ok: true, message: 'Profiliniz güncellendi.' }
 }
 
@@ -305,6 +306,7 @@ export async function updateNotificationPreferences(input: unknown): Promise<Act
     .eq('id', g.session.user.id)
   if (error) return fail(safeDbError(error))
   revalidatePath('/ogrenci/ayarlar')
+  revalidateTag(`user-session-${g.session.user.id}`)
   return { ok: true, message: 'Bildirim tercihleriniz kaydedildi.' }
 }
 
@@ -319,5 +321,6 @@ export async function requestAccountDeletion(): Promise<ActionResult> {
   if (error) return fail(safeDbError(error))
   await audit(g.session.user.id, 'account.deletion_requested', 'profile', g.session.user.id)
   revalidatePath('/ogrenci/ayarlar')
+  revalidateTag(`user-session-${g.session.user.id}`)
   return { ok: true, message: 'Hesap silme talebiniz alındı. 30 gün içinde işleme alınacaktır.' }
 }
