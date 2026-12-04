@@ -7,7 +7,7 @@ services:
     branch: main
     buildCommand: npm install --include=dev --no-audit --no-fund && npm run build
     startCommand: npx next start -H 0.0.0.0 -p ${PORT:-10000}
-    healthCheckPath: /
+    healthCheckPath: /api/health
     autoDeploy: true
     envVars:
       - key: NODE_VERSION

@@ -82,6 +82,10 @@ export function CourseCatalogClient({ courses }: CourseCatalogClientProps) {
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
+              id="course-search"
+              name="q"
+              type="search"
+              aria-label="Kurs adı veya konu ara"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Kurs adı veya konu ara (örn: Speaking, A1, Gramer)..."
@@ -92,6 +96,8 @@ export function CourseCatalogClient({ courses }: CourseCatalogClientProps) {
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-muted-foreground shrink-0 hidden sm:block" />
               <select
+                id="course-category-filter"
+                name="kategori"
                 aria-label="Kategori filtresi"
                 value={selectedCategory}
                 onChange={(e) => handleCategoryChange(e.target.value)}

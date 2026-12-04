@@ -26,6 +26,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: course.meta_title || course.title,
     description: course.meta_description || course.short_description || course.description || undefined,
+    alternates: {
+      canonical: `/kurslar/${slug}`,
+    },
     openGraph: {
       title: course.meta_title || course.title,
       description: course.meta_description || course.short_description || undefined,
@@ -57,9 +60,30 @@ export default async function CourseDetailPage({ params }: PageProps) {
   }
 
   const { course } = outline
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com').replace(/\/$/, '')
+  const courseJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: course.title,
+    description: course.short_description || course.description || undefined,
+    url: `${appUrl}/kurslar/${course.slug}`,
+    image: course.cover_image_url || `${appUrl}/og-image.png`,
+    inLanguage: ['tr', 'en'],
+    educationalLevel: course.cefr_level || undefined,
+    isAccessibleForFree: course.is_free,
+    provider: {
+      '@type': 'EducationalOrganization',
+      name: 'Cenk Uluşık English Academy',
+      sameAs: appUrl,
+    },
+  }
 
   return (
     <div className="bg-background pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
+      />
       {/* Hero Banner */}
       <section className="gradient-navy text-white py-14 md:py-20">
         <div className="container-custom space-y-6">

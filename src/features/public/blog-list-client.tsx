@@ -43,6 +43,10 @@ export function BlogListClient({ posts }: BlogListClientProps) {
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
+            id="blog-search"
+            name="q"
+            type="search"
+            aria-label="Blog yazılarında ara"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Yazılarda ara (örn: speaking, kelime, gramer)..."

@@ -16,8 +16,13 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 })
 
+const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com').replace(/\/$/, '')
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com'),
+  metadataBase: new URL(appUrl),
+  alternates: {
+    canonical: '/',
+  },
   title: {
     default: 'Cenk Uluşık English Academy — İngilizceyi Özgüvenle Konuş',
     template: '%s | Cenk Uluşık English Academy',
@@ -41,18 +46,26 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'tr_TR',
     alternateLocale: 'en_US',
-    url: process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com',
+    url: appUrl,
     siteName: 'Cenk Uluşık English Academy',
     title: 'Cenk Uluşık English Academy — İngilizceyi Özgüvenle Konuş',
     description:
       'Cenk Uluşık ile profesyonel İngilizce eğitimi. A1\'den C1\'e kadar kapsamlı kurslar.',
-    images: [{ url: '/og-image.svg', width: 1200, height: 630, alt: 'Cenk Uluşık English Academy' }],
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: 'Cenk Uluşık English Academy',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Cenk Uluşık English Academy',
     description: 'İngilizceyi Sadece Öğrenme, Özgüvenle Konuş!',
-    images: ['/og-image.svg'],
+    images: ['/og-image.png'],
   },
   robots: {
     index: true,
@@ -74,9 +87,42 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const organizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'EducationalOrganization',
+        '@id': `${appUrl}/#organization`,
+        name: 'Cenk Uluşık English Academy',
+        url: appUrl,
+        logo: `${appUrl}/og-image.png`,
+        description:
+          'Cenk Uluşık ile profesyonel online İngilizce eğitimi. A1–C1 CEFR seviyelerinde konuşma, gramer ve pratik odaklı kurslar.',
+        founder: {
+          '@type': 'Person',
+          name: 'Cenk Uluşık',
+          jobTitle: 'İngilizce Öğretmeni & Akademi Kurucusu',
+        },
+        email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'info@cenkulusik.com',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${appUrl}/#website`,
+        url: appUrl,
+        name: 'Cenk Uluşık English Academy',
+        inLanguage: 'tr-TR',
+        publisher: { '@id': `${appUrl}/#organization` },
+      },
+    ],
+  }
+
   return (
     <html lang="tr" suppressHydrationWarning>
       <body className={`${inter.variable} ${plusJakarta.variable} font-sans antialiased min-h-screen bg-background text-foreground`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

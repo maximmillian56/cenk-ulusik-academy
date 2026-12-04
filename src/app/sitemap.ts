@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next'
 import { listPublishedCourses, listPublishedPosts } from '@/services/catalog'
 
+export const revalidate = 3600
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com'
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com').replace(/\/$/, '')
 
   const staticRoutes = [
     '',

@@ -26,6 +26,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: post.meta_title || post.title,
     description: post.meta_description || post.excerpt || undefined,
+    alternates: {
+      canonical: `/blog/${slug}`,
+    },
     openGraph: {
       type: 'article',
       title: post.meta_title || post.title,
@@ -47,9 +50,36 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
   const related = allPostsRes.items.filter((p) => p.slug !== post.slug).slice(0, 2)
   const readingMinutes = estimateReadingMinutes(post.content)
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com').replace(/\/$/, '')
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.excerpt || undefined,
+    image: post.cover_image_url || `${appUrl}/og-image.png`,
+    datePublished: post.published_at || undefined,
+    inLanguage: 'tr-TR',
+    author: {
+      '@type': 'Person',
+      name: post.author || 'Cenk Uluşık',
+    },
+    publisher: {
+      '@type': 'EducationalOrganization',
+      name: 'Cenk Uluşık English Academy',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${appUrl}/og-image.png`,
+      },
+    },
+    mainEntityOfPage: `${appUrl}/blog/${post.slug}`,
+  }
 
   return (
     <article className="py-12 md:py-20 bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <div className="container-custom max-w-4xl mx-auto space-y-8">
         {isDemo && <DemoBanner />}
 
