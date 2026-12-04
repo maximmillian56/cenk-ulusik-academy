@@ -50,7 +50,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
   const related = allPostsRes.items.filter((p) => p.slug !== post.slug).slice(0, 2)
   const readingMinutes = estimateReadingMinutes(post.content)
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com').replace(/\/$/, '')
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkenglish.com').replace(/\/$/, '')
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',

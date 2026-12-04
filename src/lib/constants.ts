@@ -1,7 +1,7 @@
 export const APP_NAME = 'Cenk Uluşık English Academy'
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 export const CONTACT_EMAIL =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'info@cenkulusik.com'
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'info@cenkenglish.com'
 export const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '+905551234567'
 export const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'

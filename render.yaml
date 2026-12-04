@@ -19,7 +19,7 @@ services:
       - key: NEXT_PUBLIC_VIDEO_PROVIDER
         value: "demo"
       - key: NEXT_PUBLIC_CONTACT_EMAIL
-        value: "info@cenkulusik.com"
+        value: "info@cenkenglish.com"
       - key: NEXT_PUBLIC_WHATSAPP_NUMBER
         value: "+905551234567"
       - key: NEXT_PUBLIC_APP_URL

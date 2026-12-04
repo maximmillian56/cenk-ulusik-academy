@@ -85,7 +85,7 @@ export default function PrivacyPolicyPage() {
           <p>
             Verileriniz şifreli veritabanlarında saklanır ve yetkisiz erişimlere karşı
             korunur. Hesabınızı ve verilerinizi tamamen silmek istediğinizde
-            <strong> info@cenkulusik.com</strong> adresine talepte bulunabilirsiniz.
+            <strong> info@cenkenglish.com</strong> adresine talepte bulunabilirsiniz.
           </p>
         </div>
       </div>

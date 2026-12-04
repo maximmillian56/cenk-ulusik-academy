@@ -5,7 +5,7 @@
 -- Site settings
 INSERT INTO public.site_settings (key, value)
 VALUES
-  ('contact', '{"email": "info@cenkulusik.com", "phone": "+905551234567", "whatsapp": "+905551234567", "location": "İstanbul, Türkiye (Online Eğitim)"}'::jsonb),
+  ('contact', '{"email": "info@cenkenglish.com", "phone": "+905551234567", "whatsapp": "+905551234567", "location": "İstanbul, Türkiye (Online Eğitim)"}'::jsonb),
   ('features', '{"certificates_enabled": true, "placement_test_enabled": true, "registrations_open": true}'::jsonb),
   ('teacher', '{"name": "Cenk Uluşık", "title": "İngilizce Öğretmeni & Akademi Kurucusu", "bio": "10+ yıllık tecrübesiyle binlerce öğrencinin İngilizce konuşma bariyerini aşmasına rehberlik eden Cenk Uluşık, öğrencilerin ezber yapmadan dili doğal reflekslerle konuşmasına odaklanır."}'::jsonb),
   ('video', '{"provider": "demo"}'::jsonb)

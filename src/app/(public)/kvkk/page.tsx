@@ -79,7 +79,7 @@ export default function KVKKPage() {
           </h2>
           <p>
             Haklarınıza ilişkin taleplerinizi yazılı olarak veya kayıtlı e-posta adresinizden
-            <strong> info@cenkulusik.com</strong> adresine iletebilirsiniz. Başvurularınız en geç
+            <strong> info@cenkenglish.com</strong> adresine iletebilirsiniz. Başvurularınız en geç
             30 gün içinde ücretsiz olarak sonuçlandırılacaktır.
           </p>
         </div>

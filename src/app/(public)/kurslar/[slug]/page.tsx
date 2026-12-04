@@ -60,7 +60,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
   }
 
   const { course } = outline
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com').replace(/\/$/, '')
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkenglish.com').replace(/\/$/, '')
   const courseJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Course',

@@ -16,7 +16,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 })
 
-const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkulusik.com').replace(/\/$/, '')
+const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://cenkenglish.com').replace(/\/$/, '')
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
@@ -103,7 +103,7 @@ export default function RootLayout({
           name: 'Cenk Uluşık',
           jobTitle: 'İngilizce Öğretmeni & Akademi Kurucusu',
         },
-        email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'info@cenkulusik.com',
+        email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'info@cenkenglish.com',
       },
       {
         '@type': 'WebSite',

@@ -103,7 +103,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_APP_NAME="Cenk Uluşık English Academy"
-NEXT_PUBLIC_CONTACT_EMAIL=info@cenkulusik.com
+NEXT_PUBLIC_CONTACT_EMAIL=info@cenkenglish.com
 NEXT_PUBLIC_WHATSAPP_NUMBER=+905551234567
 
 # Canlı Supabase olmadan çevrimdışı tam interaktif demo çalıştırmak için:
