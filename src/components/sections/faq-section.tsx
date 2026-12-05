@@ -5,7 +5,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 
-const faqs = [
+export const FAQ_ITEMS = [
   {
     q: 'Eğitimler canlı mı yoksa kayıtlı video ders mi?',
     a: 'Platformumuzda yüksek kaliteli, modüler video dersler yer alır. İstediğiniz gün ve saatte kendi hızınızda takip edebilir, takıldığınız yerleri tekrar izleyebilirsiniz. Ayrıca eğitmen soru-cevap ve özel destek imkanları sunulmaktadır.',
@@ -47,7 +47,7 @@ export function FAQSection({ asPage = false }: { asPage?: boolean }) {
 
         <div className="max-w-3xl mx-auto">
           <Accordion type="single" collapsible className="space-y-4">
-            {faqs.map((faq, i) => (
+            {FAQ_ITEMS.map((faq, i) => (
               <AccordionItem
                 key={i}
                 value={`item-${i}`}

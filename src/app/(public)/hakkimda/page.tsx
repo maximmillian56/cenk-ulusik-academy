@@ -4,9 +4,19 @@ import { Badge } from '@/components/ui/badge'
 import { getPublicSiteSettings } from '@/services/catalog'
 
 export const metadata: Metadata = {
-  title: 'Cenk Uluşık Hakkında',
+  title: 'Cenk Uluşık Hakkında — İngilizce Öğretmeni & Akademi Kurucusu',
   description:
-    'Cenk Uluşık English Academy kurucusu Cenk Uluşık hakkında bilgi edinin. Öğretim felsefesi ve metotları.',
+    'Cenk Uluşık English Academy (Cenk English) kurucusu Cenk Uluşık hakkında bilgi edinin. Çevirisiz düşünme, chunking ve aktif İngilizce konuşma metodolojisi.',
+  keywords: [
+    'Cenk Uluşık',
+    'Cenk English',
+    'İngilizce öğretmeni',
+    'online İngilizce özel ders',
+    'İngilizce konuşma metodolojisi',
+  ],
+  alternates: {
+    canonical: '/hakkimda',
+  },
 }
 
 export default async function AboutPage() {

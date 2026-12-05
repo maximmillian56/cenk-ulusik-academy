@@ -6,9 +6,19 @@ import { BlogListClient } from '@/features/public/blog-list-client'
 import { listPublishedPosts } from '@/services/catalog'
 
 export const metadata: Metadata = {
-  title: 'İngilizce Öğrenme Rehberi & Blog',
+  title: 'İngilizce Öğrenme Rehberi, Speaking & Gramer Blogu',
   description:
-    'İngilizce konuşma teknikleri, kelime hafıza yöntemleri ve gramer ipuçları hakkında Cenk Uluşık tarafından hazırlanan rehber yazılar.',
+    'İngilizce konuşma teknikleri, gölgeleme (shadowing), kelime hafıza yöntemleri ve ileri gramer ipuçları hakkında Cenk Uluşık tarafından hazırlanan ücretsiz rehber yazılar.',
+  keywords: [
+    'İngilizce öğrenme rehberi',
+    'İngilizce konuşma teknikleri',
+    'İngilizce kelime ezberleme yöntemleri',
+    'shadowing tekniği',
+    'İngilizce blog',
+  ],
+  alternates: {
+    canonical: '/blog',
+  },
 }
 
 export default async function BlogPage() {

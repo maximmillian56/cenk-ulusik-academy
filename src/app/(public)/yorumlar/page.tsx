@@ -10,9 +10,12 @@ import { getSession } from '@/lib/auth'
 import { formatDate } from '@/lib/utils'
 
 export const metadata: Metadata = {
-  title: 'Öğrenci Yorumları',
+  title: 'Öğrenci Yorumları ve Başarı Hikayeleri',
   description:
-    'Cenk Uluşık English Academy öğrencilerinin kurs deneyimleri ve onaylanmış başarı hikayeleri.',
+    'Cenk Uluşık English Academy (Cenk English) öğrencilerinin onaylanmış kurs yorumları, mülakat deneyimleri ve İngilizce konuşma gelişim hikayeleri.',
+  alternates: {
+    canonical: '/yorumlar',
+  },
 }
 
 export default async function TestimonialsPage() {

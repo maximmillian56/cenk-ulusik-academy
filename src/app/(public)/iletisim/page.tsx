@@ -7,9 +7,18 @@ import { ContactFormClient } from '@/features/public/contact-form-client'
 import { getPublicSiteSettings, listPublishedCourses } from '@/services/catalog'
 
 export const metadata: Metadata = {
-  title: 'İletişim & Kurs Başvurusu',
+  title: 'İletişim & Online İngilizce Kurs Başvurusu',
   description:
-    'Cenk Uluşık English Academy ile iletişime geçin, kurs başvurusu yapın ve seviyenize uygun eğitim planı oluşturun.',
+    'Cenk Uluşık English Academy (Cenk English) ile iletişime geçin, online İngilizce kurs başvurusu veya özel ders talebi oluşturun.',
+  keywords: [
+    'İngilizce kurs başvurusu',
+    'online İngilizce özel ders iletişim',
+    'Cenk Uluşık iletişim',
+    'Cenk English',
+  ],
+  alternates: {
+    canonical: '/iletisim',
+  },
 }
 
 export default async function ContactPage() {

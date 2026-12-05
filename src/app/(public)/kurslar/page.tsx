@@ -10,9 +10,20 @@ import { CourseCatalogClient } from '@/features/public/course-catalog-client'
 import { listPublishedCourses } from '@/services/catalog'
 
 export const metadata: Metadata = {
-  title: 'Kurslar',
+  title: 'Online İngilizce Kursları (A1–C1)',
   description:
-    'A1 başlangıçtan C1 ileri seviyeye kadar CEFR uyumlu, konuşma ve gramer odaklı İngilizce kurslarımızı keşfedin.',
+    'A1 başlangıçtan B1 speaking masterclass ve B2–C1 ileri gramer seviyesine kadar CEFR uyumlu online İngilizce kursları, video dersler ve sertifikalı eğitimler.',
+  keywords: [
+    'online İngilizce kursu',
+    'A1 İngilizce kursu',
+    'B1 speaking kursu',
+    'B2 C1 ileri İngilizce gramer',
+    'sertifikalı İngilizce kursu',
+    'Cenk English kurslar',
+  ],
+  alternates: {
+    canonical: '/kurslar',
+  },
 }
 
 export default async function CoursesPage() {
